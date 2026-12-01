@@ -598,7 +598,7 @@ function cancelSheet() {
 </template>
 
 <style scoped>
-.wmask { position: fixed; inset: 0; background: rgba(0, 0, 0, .45); display: flex; align-items: flex-end; justify-content: center; z-index: 55; }
+.wmask { position: fixed; inset: 0; background: var(--scrim); display: flex; align-items: flex-end; justify-content: center; z-index: 55; }
 /* 底部抽屉：10 圆角 + 发丝线 + grab 条；扁平，不用投影 */
 .wd {
   width: 100%; max-width: 640px; max-height: 86vh; overflow: auto;

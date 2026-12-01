@@ -90,15 +90,15 @@ const consequence = computed(() => {
 
 <style scoped>
 .sheet-mask {
-  position: fixed; inset: 0; background: rgba(0, 0, 0, .45);
+  position: fixed; inset: 0; background: var(--scrim);
   display: flex; align-items: flex-end; justify-content: center; z-index: 60;
 }
-/* 底部抽屉：ghx 口径 —— 10 圆角、发丝线、86vh 上限、顶部 grab 条；不用投影把层抬起来 */
+/* 底部抽屉：ghx 口径 —— 18 圆角、发丝线、86vh 上限、顶部 grab 条；不用重投影把层抬起来 */
 .sheet {
   width: 100%; max-width: 640px; max-height: 86vh; overflow: auto;
   background: var(--bg-elev); color: var(--fg);
-  border: 1px solid var(--line); border-bottom: 0; border-radius: var(--r-lg) var(--r-lg) 0 0;
-  box-shadow: 0 -18px 50px rgba(3, 8, 20, .32);
+  border: 1px solid var(--line); border-bottom: 0; border-radius: var(--r-sheet) var(--r-sheet) 0 0;
+  box-shadow: var(--e-2);
   padding: 8px 16px calc(16px + env(safe-area-inset-bottom));
   display: flex; flex-direction: column; gap: 10px;
 }

@@ -3,7 +3,7 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-    <meta name="theme-color" content="#f6f8fa" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)" />
     <meta name="theme-color" content="#0d1117" media="(prefers-color-scheme: dark)" />
     <!-- 外观档在打包 JS 之前就落好，避免深色下白闪一屏。判定和 src/lib/theme.ts 严格一致：
          只有显式选了浅/深才写 data-theme，跟随系统时留空交给 CSS 媒体查询接管。 -->
@@ -16,7 +16,7 @@
           var ac = localStorage.getItem("cfconsole.accent.v1");
           if (ac && ac !== "orange") el.dataset.accent = ac;
           var ap = JSON.parse(localStorage.getItem("cfconsole.appearance.v1") || "null") || {};
-          el.dataset.tabbar = ap.tabbar === "float" ? "float" : "solid";
+          el.dataset.tabbar = ap.tabbar === "solid" ? "solid" : "float";
           el.dataset.tablabel = ap.label === "icon" ? "icon" : "text";
           el.dataset.motion = ap.motion === "lite" ? "lite" : "full";
           el.dataset.density = ap.density === "compact" ? "compact" : "cozy";

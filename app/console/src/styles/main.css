@@ -14,21 +14,21 @@
   /* 顶部状态栏让位高度（APK 里由 lib/nativebar.ts 实测覆盖，见文件头注释） */
   --safe-top: env(safe-area-inset-top, 0px);
 
-  /* ---------- 中性面：偏冷的石墨纸面，颜色只留给数据与状态 ---------- */
-  --bg: #f4f6f8;          /* 页面底 */
-  --bg-2: #ffffff;        /* 顶栏 / 底栏落点 */
+  /* ---------- 中性面：ghx 的中性灰阶。页面最亮、面板降一档，层次只靠明度 + 1px 发丝线 ---------- */
+  --bg: #ffffff;          /* 页面底 */
+  --bg-2: #f6f8fa;        /* 顶栏 / 底栏落点 */
   --bg-3: #ffffff;
-  --panel: #ffffff;       /* 面板 / 行卡 */
-  --panel-2: #edf0f4;     /* 凹面：输入、分段槽、徽章底 */
-  --panel-3: #e2e7ed;     /* hover / 选中 */
-  --inset: #f4f6f8;
-  --line: #dde2e8;
-  --line-soft: #edf0f4;
-  --fg: #15181d;
-  --fg-2: #3d454f;
-  --muted: #6b7480;
-  --bg-rgb: 244 246 248;
-  --muted-rgb: 107 116 128;
+  --panel: #f6f8fa;       /* 面板 / 行卡 */
+  --panel-2: #eaeef2;     /* 凹面：输入、分段槽、徽章底 */
+  --panel-3: #dfe3e8;     /* hover / 选中 */
+  --inset: #ffffff;
+  --line: #d0d7de;
+  --line-soft: #eaeef2;
+  --fg: #191c20;
+  --fg-2: #353b42;
+  --muted: #51575e;
+  --bg-rgb: 255 255 255;
+  --muted-rgb: 81 87 94;
 
   /* ---------- 语义色：只存通道 ---------- */
   --accent-rgb: 246 130 31;
@@ -67,10 +67,11 @@
   --pending: rgb(var(--pending-rgb));
   --pending-ink: #0969da;
 
-  /* ---------- 圆角 / 阴影：所有圆角按「外层 = 内层 + 间距」推 ---------- */
+  /* ---------- 圆角 / 阴影：按 ghx 的四档（10 / 8 / 6 / 999），不再用 12/16 那套 ---------- */
   --r-sm: 8px;
-  --r: 12px;
-  --r-lg: 16px;
+  --r: 10px;
+  --r-lg: 14px;
+  --r-sheet: 18px;   /* 底部弹层顶角，比卡片大一档才像「从下面升上来的」 */
   --r-pill: 999px;
   --radius: var(--r);
   --radius-s: var(--r-sm);
@@ -79,19 +80,36 @@
   --shadow: none;
   --e-soft: none;
   --neu-dark: transparent;
-  --glass-tint: var(--bg-2);
-  --glass-line: var(--line);
-  --glass-shd: none;
   --card-sheen: transparent;
 
-  /* ---------- 字阶：少档位，靠字号和颜色拉层级，不靠加粗 ---------- */
+  /* ---------- 底栏几何：三个形态共用，改一处全跟着走（ghx 的四变量同款） ---------- */
+  --tabbar-h: 58px;
+  --tabbar-radius: 27px;
+  --tabbar-gap: 10px;
+  --tabbar-inset: 12px;
+
+  /* ---------- 液态玻璃：tint 必须是白，不能拿页面底色顶（白叠白等于没有） ---------- */
+  --glass-tint: 255 255 255;
+  --glass-alpha: .12;
+  --glass-blur: 12px;
+  /* 190% 在 ghx 里够用（背后是列表文字）；这一版的背后是整块世界地图，
+     饱和一拉就把橙色糊成一片雾。140% 保住「玻璃」又不让色块炸开。 */
+  --glass-sat: 140%;
+  --glass-line: var(--line);
+  --glass-shd: none;
+  --glass-bg: linear-gradient(to bottom, rgba(255, 255, 255, .03), rgba(255, 255, 255, .07) 44%, rgba(255, 255, 255, .12));
+  --glass-rim: linear-gradient(to bottom, rgba(255, 255, 255, .9), rgba(255, 255, 255, 0) 58%);
+  --glass-scrim: linear-gradient(to bottom, rgba(255, 255, 255, 0), rgba(255, 255, 255, .72) 60%, rgba(255, 255, 255, .9));
+
+  /* ---------- 字阶：对齐 ghx（10 / 11 / 11.5 / 12.5 / 13 / 14 / 15.5 / 16 / 22） ---------- */
   --t-2xs: 11px;
-  --t-xs: 12px;
+  --t-xs: 12.5px;
   --t-sm: 13px;
   --t-base: 14px;
-  --t-md: 16px;
+  --t-md: 15.5px;
   --t-lg: 20px;
   --t-xl: 28px;
+  --t-title: 22px;
   --font-ui: -apple-system, 'Noto Sans CJK SC', 'PingFang SC', 'Microsoft YaHei', system-ui, sans-serif;
   --font-num: 'SF Mono', 'JetBrains Mono', 'Noto Sans Mono', ui-monospace, monospace;
 
@@ -120,24 +138,24 @@
   --scrim: rgba(31, 35, 40, .45);
 }
 
-/* ---------- 深色档：石墨黑，面板靠明度档 + 发丝线分层 ---------- */
+/* ---------- 深色档：ghx 的 #0d1117 系，不是把浅色反色，两档的对比度各自算过 ---------- */
 [data-theme="dark"] {
   color-scheme: dark;
 
-  --bg: #0b0e12;
-  --bg-2: #0f1318;
-  --bg-3: #0b0e12;
-  --panel: #12161c;
-  --panel-2: #1b2129;
-  --panel-3: #262d36;
-  --inset: #0b0e12;
-  --line: #242b34;
-  --line-soft: #1a2028;
-  --fg: #e8edf3;
-  --fg-2: #c3cbd5;
-  --muted: #8b95a3;
-  --bg-rgb: 11 14 18;
-  --muted-rgb: 139 149 163;
+  --bg: #0d1117;
+  --bg-2: #161b22;
+  --bg-3: #0d1117;
+  --panel: #161b22;
+  --panel-2: #21262d;
+  --panel-3: #2b313a;
+  --inset: #010409;
+  --line: #30363d;
+  --line-soft: #21262d;
+  --fg: #e6edf3;
+  --fg-2: #c9d1d9;
+  --muted: #7d8590;
+  --bg-rgb: 13 17 23;
+  --muted-rgb: 125 133 144;
 
   --accent-rgb: 246 130 31;
   --data-rgb: 246 130 31;
@@ -165,8 +183,11 @@
   --e-1: none;
   --e-2: 0 18px 50px -20px rgba(1, 4, 9, .7);
   --shadow: none;
-  --glass-tint: var(--bg-2);
-  --glass-line: var(--line);
+  /* 深色玻璃：alpha 收到 .075，tint 仍是白 —— 白叠在 #0d1117 上才有那层薄雾 */
+  --glass-alpha: .075;
+  --glass-bg: linear-gradient(to bottom, rgba(255, 255, 255, .0165), rgba(255, 255, 255, .0465) 44%, rgba(255, 255, 255, .075));
+  --glass-rim: linear-gradient(to bottom, rgba(255, 255, 255, .22), rgba(255, 255, 255, 0) 58%);
+  --glass-scrim: linear-gradient(to bottom, rgba(1, 4, 9, 0), rgba(1, 4, 9, .55) 60%, rgba(1, 4, 9, .78));
   --glass-shd: none;
   --card-sheen: transparent;
 
@@ -182,11 +203,11 @@
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme]) {
     color-scheme: dark;
-    --bg: #0b0e12; --bg-2: #0f1318; --bg-3: #0b0e12;
-    --panel: #12161c; --panel-2: #1b2129; --panel-3: #262d36; --inset: #0b0e12;
-    --line: #242b34; --line-soft: #1a2028;
-    --fg: #e8edf3; --fg-2: #c3cbd5; --muted: #8b95a3;
-    --bg-rgb: 11 14 18; --muted-rgb: 139 149 163;
+    --bg: #0d1117; --bg-2: #161b22; --bg-3: #0d1117;
+    --panel: #161b22; --panel-2: #21262d; --panel-3: #2b313a; --inset: #010409;
+    --line: #30363d; --line-soft: #21262d;
+    --fg: #e6edf3; --fg-2: #c9d1d9; --muted: #7d8590;
+    --bg-rgb: 13 17 23; --muted-rgb: 125 133 144;
     --accent-rgb: 246 130 31; --data-rgb: 246 130 31; --ok-rgb: 63 185 80; --warn-rgb: 210 153 34;
     --bad-rgb: 248 81 73; --pending-rgb: 88 166 255; --rail-empty-rgb: 110 118 129;
     --map-land: #1b2129; --map-edge: #242b34;
@@ -195,7 +216,11 @@
     --grad-brand: #f6821f; --glow: none;
     --rail-empty: rgb(var(--rail-empty-rgb)); --rail-pending: var(--pending);
     --e-1: none; --e-2: 0 18px 50px -20px rgba(1, 4, 9, .7); --shadow: none;
-    --glass-tint: var(--bg-2); --glass-line: var(--line); --glass-shd: none; --card-sheen: transparent;
+    --glass-alpha: .075;
+    --glass-bg: linear-gradient(to bottom, rgba(255, 255, 255, .0165), rgba(255, 255, 255, .0465) 44%, rgba(255, 255, 255, .075));
+    --glass-rim: linear-gradient(to bottom, rgba(255, 255, 255, .22), rgba(255, 255, 255, 0) 58%);
+    --glass-scrim: linear-gradient(to bottom, rgba(1, 4, 9, 0), rgba(1, 4, 9, .55) 60%, rgba(1, 4, 9, .78));
+    --glass-shd: none; --card-sheen: transparent;
     --bg-elev: #12161c; --bg-inset: #0b0e12; --scrim: rgba(1, 4, 9, .7);
     --e-soft: none; --neu-dark: transparent;
   }
@@ -276,14 +301,14 @@ body {
 /* ---------- 外壳：平铺，不铺环境光 / 不做玻璃 ---------- */
 .shell { display: flex; flex-direction: column; min-height: 100dvh; position: relative; }
 
-/* ---------- 顶栏 ---------- */
+/* ---------- 顶栏：不铺底色、不压玻璃，位置靠一条发丝线分开（ghx 的 topbar 同款） ---------- */
 .topbar {
   position: sticky; top: 0; z-index: 20;
-  height: calc(56px + var(--safe-top));
-  padding: var(--safe-top) 16px 0;
+  min-height: calc(var(--safe-top) + 56px);
+  padding: calc(var(--safe-top) + 10px) 16px 8px;
   display: flex; align-items: center; gap: 8px;
-  background: var(--bg-2);
-  border-bottom: 1px solid var(--line-soft);
+  background: var(--bg);
+  border-bottom: 1px solid var(--line);
 }
 /* 详情页返回键 */
 .back {
@@ -303,11 +328,11 @@ body {
 .logo-mark.sm { width: 22px; height: 22px; border-radius: 6px; }
 .brand-tx { display: flex; flex-direction: column; min-width: 0; line-height: 1.25; }
 .brand-tx b {
-  font-size: 18px; font-weight: 600; letter-spacing: -.01em;
+  font-size: var(--t-title); font-weight: 600; letter-spacing: -.015em; line-height: 1.2;
   white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
 }
 .brand-tx small {
-  font-size: 11.5px; color: var(--muted); margin-top: 1px;
+  font-size: 11.5px; color: var(--muted); margin-top: 3px; line-height: 1.25;
   white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
 }
 .brand .dot { margin-left: 2px; }
@@ -393,7 +418,7 @@ body {
 }
 .dot.off { background: var(--bad); box-shadow: 0 0 0 2px rgb(var(--bad-rgb) / .16); }
 
-.body { flex: 1; padding: 12px 16px calc(76px + env(safe-area-inset-bottom)); }
+.body { flex: 1; padding: 12px 16px calc(var(--tabbar-h) + var(--tabbar-gap) + 26px + env(safe-area-inset-bottom)); }
 .body > * { animation: view-in .18s ease-out; }
 @keyframes view-in { from { opacity: 0; transform: translateY(4px); } }
 
@@ -404,53 +429,75 @@ code {
   border-radius: 5px; font-size: var(--t-xs); color: var(--fg-2);
 }
 
-/* ---------- 底栏：贴底平铺，56px + 安全区 ---------- */
+/* ---------- 底栏：液态玻璃胶囊。压暗层与胶囊共用 --tabbar-* 四个变量，
+ * 超出圆角就退化成「糊掉的方框里放一枚胶囊」——v1.0 修的就是这个。 ---------- */
+.glass-backdrop {
+  position: fixed; z-index: 5; pointer-events: none;
+  left: var(--tabbar-inset); right: var(--tabbar-inset);
+  bottom: calc(var(--tabbar-gap) + env(safe-area-inset-bottom));
+  height: var(--tabbar-h);
+  border-radius: var(--tabbar-radius);
+  /* 底色垫一层：只靠 blur，背后出现整块高饱和图形（世界地图）时会糊成一团色斑 */
+  background-color: rgb(var(--bg-rgb) / .62);
+  background-image: var(--glass-scrim);
+}
 .tabbar {
   position: fixed; z-index: 6;
-  left: 0; right: 0; bottom: 0;
-  height: calc(56px + env(safe-area-inset-bottom));
-  padding-bottom: env(safe-area-inset-bottom);
+  left: var(--tabbar-inset); right: var(--tabbar-inset);
+  bottom: calc(var(--tabbar-gap) + env(safe-area-inset-bottom));
+  height: var(--tabbar-h);
   display: grid;
   grid-template-columns: repeat(5, minmax(0, 1fr));
-  background: var(--bg-2);
-  border-top: 1px solid var(--line);
+  gap: 2px; padding: 5px;
+  border-radius: var(--tabbar-radius);
+  /* 玻璃本体：alpha 一层 + 白到透明的竖向渐变，blur 严格 12px（3σ ≈ 栏高才不糊成一片） */
+  background-color: rgb(var(--glass-tint) / var(--glass-alpha));
+  background-image: var(--glass-bg);
+  box-shadow: 0 14px 34px -18px rgba(1, 4, 9, .5);
+  -webkit-backdrop-filter: blur(var(--glass-blur)) saturate(var(--glass-sat));
+  backdrop-filter: blur(var(--glass-blur)) saturate(var(--glass-sat));
+  overflow: hidden;
+}
+/* 上缘渐隐高光代替描边：整圈 1px 在小尺寸下读起来就是一条分割线 */
+.tabbar::before {
+  content: ""; position: absolute; inset: 0 0 auto; height: 60%;
+  background-image: var(--glass-rim); pointer-events: none;
 }
 .tab {
-  position: relative; display: flex; flex-direction: column; gap: 2px; align-items: center; justify-content: center;
-  height: 56px; background: none; border: 0;
-  color: var(--muted); font-size: 10px; letter-spacing: .01em;
+  position: relative; z-index: 1;
+  display: flex; flex-direction: column; gap: 2px; align-items: center; justify-content: center;
+  min-width: 0; border: 0; border-radius: calc(var(--tabbar-radius) - 8px);
+  background: none; color: var(--muted);
+  font-size: 10px; letter-spacing: .2px; font-family: inherit;
+  transition: color .15s ease, background-color .15s ease, transform .12s ease;
 }
-.tab.on { color: var(--brand-ink); font-weight: 600; }
-/* 选中态：标签下沿一颗 4px 指示灯，不用整条横杠抢视线 */
-.tab.on::before { content: none; }
-.tab.on::after {
-  content: ""; width: 4px; height: 4px; border-radius: 50%; background: var(--accent); margin-top: 1px;
-}
-.tab:active .ico { transform: translateY(1px); }
-.tab .ico { display: block; width: 19px; height: 19px; flex: none; transition: transform .15s ease; }
-.tab.on .ico { transform: translateY(-1px); }
+.tab.on { color: var(--brand-ink); font-weight: 600; background: rgb(var(--accent-rgb) / .1); border-radius: var(--r-pill); }
+.tab:active { transform: scale(.96); }
+.tab .ico { display: block; width: 20px; height: 20px; flex: none; transition: transform .15s ease; }
+.tab.on .ico { transform: translateY(-.5px); }
 
 /* ---------- 外观偏好（设置页可改） ---------- */
 @media (max-width: 1023px) {
-  /* 悬浮胶囊：ghx 的那只底栏；默认档是贴底通栏 */
-  html[data-tabbar="float"] .tabbar {
-    left: 12px; right: 12px; bottom: calc(10px + env(safe-area-inset-bottom));
-    height: 60px; padding-bottom: 0;
-    border: 1px solid var(--line); border-radius: var(--r-pill);
-    background: var(--bg-2);
-    box-shadow: 0 14px 34px -16px rgba(1, 4, 9, .5);
-    overflow: hidden;
+  /* 通栏档：贴底、只留上圆角、投影朝上；背后压暗层拉到 140px 做竖向渐隐 */
+  html[data-tabbar="solid"] .tabbar {
+    left: 0; right: 0; bottom: 0;
+    height: calc(var(--tabbar-h) + env(safe-area-inset-bottom));
+    padding: 5px 5px calc(5px + env(safe-area-inset-bottom));
+    border-radius: 20px 20px 0 0;
+    box-shadow: 0 -12px 30px -20px rgba(1, 4, 9, .45);
   }
-  html[data-tabbar="float"] .tab { height: 60px; }
-  html[data-tabbar="float"] .tab.on::before {
-    top: 8px; bottom: 8px; left: 14%; right: 14%; height: auto;
-    border-radius: var(--r-pill); background: rgb(var(--accent-rgb) / .12);
+  html[data-tabbar="solid"] .glass-backdrop {
+    left: 0; right: 0; bottom: 0;
+    height: calc(140px + env(safe-area-inset-bottom));
+    border-radius: 20px 20px 0 0;
   }
-  html[data-tabbar="float"] .body { padding-bottom: calc(86px + env(safe-area-inset-bottom)); }
+  html[data-tabbar="solid"] .tab { border-radius: 14px 14px 6px 6px; }
+  html[data-tabbar="solid"] .body { padding-bottom: calc(var(--tabbar-h) + 26px + env(safe-area-inset-bottom)); }
 
   /* 仅图标：把文字收掉，图标放大一档 */
   html[data-tablabel="icon"] .tab span { display: none; }
   html[data-tablabel="icon"] .tab .ico { width: 22px; height: 22px; }
+  html[data-tablabel="icon"] .tabbar { --tabbar-h: 52px; }
 }
 
 /* 微光档已移除：背景只保留纯色，颜色交给数据和状态 */
@@ -479,19 +526,19 @@ html[data-sub="off"] .brand-tx small { display: none; }
 .row { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
 .grid { display: grid; gap: 12px; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); }
 
-/* 卡片：平铺面板，1px 发丝线，不再有玻璃/高光/投影；读数轨保留。 */
+/* 卡片：ghx 的 panel —— 淡面 + 1px 发丝线 + 10 圆角，没有阴影也没有高光 */
 .card {
   position: relative;
   background: var(--panel);
   border: 1px solid var(--line); border-radius: var(--r);
-  padding: 16px; margin-bottom: 12px;
+  padding: 13px; margin-bottom: 10px;
   box-shadow: none;
 }
 .card::before { content: none; }
-/* 卡片标题：12.5/600，和第二层信息拉开一档就够 */
+/* 卡片标题：13/600，和正文只差一档，靠字号不靠染色 */
 .card > h3 {
   display: flex; align-items: center; gap: 6px;
-  margin: 0 0 10px; font-size: 12.5px; color: var(--fg); font-weight: 600;
+  margin: 0 0 10px; font-size: 13px; color: var(--fg); font-weight: 600;
   letter-spacing: 0;
 }
 .card > h3::before { content: none; }
@@ -501,9 +548,10 @@ html[data-sub="off"] .brand-tx small { display: none; }
 /* 列表页动作宫格跳进来时，目标卡片闪一下，免得用户在长页里找不到落点 */
 .card.flash { box-shadow: 0 0 0 2px var(--accent); }
 
+/* 主读数：ghx 不用等宽字体的大数字，用 UI 字体的 600 + 负字距，读数更「界面」而不是「终端」 */
 .tile-value {
-  font-family: var(--font-num); font-size: var(--t-xl); font-weight: 600; line-height: 1.1;
-  letter-spacing: -.03em; color: var(--fg); margin-top: 2px;
+  font-family: var(--font-ui); font-size: var(--t-xl); font-weight: 600; line-height: 1.1;
+  letter-spacing: -.02em; color: var(--fg); margin-top: 2px;
 }
 .tile-note { color: var(--muted); font-size: var(--t-xs); line-height: 1.5; margin-top: 4px; }
 
@@ -525,7 +573,7 @@ html[data-sub="off"] .brand-tx small { display: none; }
  */
 .chip {
   display: inline-flex; align-items: center; gap: 5px;
-  padding: 3px 10px; border-radius: var(--r-pill); border: 1px solid var(--line);
+  padding: 2px 10px; min-height: 24px; border-radius: var(--r-pill); border: 1px solid var(--line);
   background: var(--panel); color: var(--fg-2); font-size: var(--t-2xs); font-weight: 500;
   box-shadow: none; white-space: nowrap;
   transition: color .15s ease, border-color .15s ease, background-color .15s ease;
@@ -540,23 +588,23 @@ html[data-sub="off"] .brand-tx small { display: none; }
 
 button.primary {
   display: inline-flex; align-items: center; justify-content: center; gap: 6px;
-  border: 1px solid transparent; outline: none; border-radius: var(--r-sm); padding: 0 14px; height: 36px;
-  font-size: var(--t-xs); font-weight: 600; color: var(--on-accent); font-family: inherit;
+  border: 1px solid transparent; outline: none; border-radius: var(--r-sm); padding: 0 14px; height: 38px;
+  font-size: var(--t-sm); font-weight: 600; color: var(--on-accent); font-family: inherit;
   background: var(--accent);
   box-shadow: none;
-  transition: background-color .15s ease;
+  transition: background-color .15s ease, transform .12s ease;
 }
 button.primary:hover:not(:disabled) { background: var(--accent-hi); }
-button.primary:active:not(:disabled) { background: var(--accent-dim); }
+button.primary:active:not(:disabled) { background: var(--accent-dim); transform: scale(.97); }
 button.ghost {
   display: inline-flex; align-items: center; justify-content: center; gap: 6px;
   background: var(--panel); color: var(--fg-2); border: 1px solid var(--line);
-  border-radius: var(--r-sm); padding: 0 12px; height: 34px; font-size: var(--t-xs); font-family: inherit;
+  border-radius: var(--r-sm); padding: 0 12px; height: 38px; font-size: var(--t-sm); font-family: inherit;
   box-shadow: none;
-  transition: color .18s ease, background-color .18s ease, border-color .18s ease;
+  transition: color .15s ease, background-color .15s ease, border-color .15s ease, transform .12s ease;
 }
 button.ghost:hover:not(:disabled) { color: var(--fg); background: var(--panel-2); border-color: var(--line); }
-button.ghost:active:not(:disabled) { background: var(--panel-2); }
+button.ghost:active:not(:disabled) { background: var(--panel-3); transform: scale(.97); }
 button.ghost.sm { height: 30px; padding: 0 10px; font-size: var(--t-2xs); }
 button.danger {
   background: rgb(var(--bad-rgb) / .14);
@@ -626,7 +674,7 @@ input[type="checkbox"].switch:disabled { opacity: .45; cursor: not-allowed; }
 /* 分段控制（各屏 scoped 样式之外的兜底） */
 .seg {
   display: inline-flex; background: var(--inset); border: 1px solid var(--line);
-  border-radius: var(--r-sm); padding: 3px; gap: 2px;
+  border-radius: var(--r-sm); padding: 2px; gap: 2px;
 }
 .seg-b {
   border: 0; background: none; color: var(--muted); font: inherit; font-size: var(--t-xs); font-weight: 600;
@@ -635,12 +683,15 @@ input[type="checkbox"].switch:disabled { opacity: .45; cursor: not-allowed; }
 .seg-b:hover { color: var(--fg-2); }
 .seg-b.on { background: var(--panel); color: var(--fg); box-shadow: inset 0 0 0 1px var(--line); }
 
+/* 列表：ghx 的写法是「直接铺在页面上」，没有第二层盒子；分隔只靠 1px 发丝线 */
 .list {
-  display: flex; flex-direction: column; gap: 0; background: var(--panel);
-  border-radius: var(--r); overflow: hidden; border: 1px solid var(--line);
+  display: flex; flex-direction: column; gap: 0;
+  background: transparent; border: 0; border-radius: 0;
+  border-top: 1px solid var(--line-soft);
+  overflow: visible;
 }
 .item {
-  background: transparent; padding: 10px 12px; display: flex; justify-content: space-between; gap: 10px; align-items: center;
+  background: transparent; padding: 11px 2px; display: flex; justify-content: space-between; gap: 10px; align-items: center;
   border-bottom: 1px solid var(--line-soft);
 }
 .item:last-child { border-bottom: 0; }
@@ -668,7 +719,7 @@ input[type="checkbox"].switch:disabled { opacity: .45; cursor: not-allowed; }
 .rows { display: flex; flex-direction: column; gap: 0; border-top: 1px solid var(--line-soft); margin-top: 2px; }
 .lrow {
   position: relative; background: transparent; border: 0; border-bottom: 1px solid var(--line-soft);
-  border-radius: 0; padding: 12px 2px; box-shadow: none;
+  border-radius: 0; padding: 11px 2px; box-shadow: none;
   transition: background-color .15s ease, border-color .15s ease;
 }
 .lrow:last-child { border-bottom: 0; }
@@ -736,14 +787,12 @@ input[type="checkbox"].switch:disabled { opacity: .45; cursor: not-allowed; }
 .err.warn { border-color: rgb(var(--warn-rgb) / .4); background: rgb(var(--warn-rgb) / .07); }
 .err.info { border-color: var(--line); background: var(--panel-2); }
 .err .ghost { margin-top: 7px; padding: 5px 12px; font-size: var(--t-xs); }
-/* 空态与错误态在观感上必须是一家人：都靠左轨说话，实线=没取到，虚线=取到了但真没有。 */
+/* 空态与错误态在观感上必须是一家人：都靠左轨说话，实线=没取到，虚线=取到了但真没有。
+   但「确实为空」不该画框——ghx 的空态是一句话，框只会让空地方看起来像一块坏掉的组件。 */
 .empty { color: var(--muted); font-size: var(--t-sm); padding: 12px 2px; }
-.async.st-empty > .empty {
-  color: var(--fg-2); padding: 12px; border: 1px dashed var(--line);
-  border-radius: var(--r-sm); background: transparent;
-}
-.async.st-pending > .empty { color: var(--muted); padding: 12px; border: 1px solid var(--line-soft); border-radius: var(--r-sm); }
-.async.st-error > .empty { border: 1px solid rgb(var(--bad-rgb) / .35); border-radius: var(--r-sm); }
+.async.st-empty > .empty { color: var(--fg-2); padding: 12px 2px; background: transparent; }
+.async.st-pending > .empty { color: var(--muted); padding: 12px 2px; }
+.async.st-error > .empty { border: 1px solid rgb(var(--bad-rgb) / .35); border-radius: var(--r-sm); padding: 10px 12px; }
 
 .kv { display: grid; grid-template-columns: 96px 1fr; gap: 6px 12px; font-size: var(--t-sm); }
 .kv dt { color: var(--muted); }
@@ -828,12 +877,21 @@ svg.chart { width: 100%; display: block; }
 
 @media (min-width: 1024px) {
   .shell { padding-left: 208px; }
+  /* 桌面档底栏转成左栏，玻璃层必须撤掉 —— 否则屏幕底部留一块 58px 高的模糊方块 */
+  .glass-backdrop { display: none; }
   .tabbar {
     left: 0; right: auto; bottom: 0; top: 0;
     width: 208px; height: 100dvh; padding: 0 0 12px;
     grid-template-columns: 1fr; grid-auto-rows: min-content; align-content: start;
-    border-top: 0; border-right: 1px solid var(--line); gap: 2px;
+    gap: 2px;
+    /* 左栏是实心侧栏，不是玻璃：把胶囊那层底色 / 模糊 / 圆角全部撤掉 */
+    border-radius: 0; box-shadow: none;
+    background: var(--bg-2); background-image: none;
+    -webkit-backdrop-filter: none; backdrop-filter: none;
+    border-top: 0; border-right: 1px solid var(--line);
+    overflow: visible;
   }
+  .tabbar::before { content: none; }
   .rail-brand {
     display: flex; align-items: center; gap: 8px;
     padding: 16px 16px 14px; font-size: var(--t-sm); font-weight: 600;
@@ -847,6 +905,7 @@ svg.chart { width: 100%; display: block; }
   .tab .ico { width: 16px; height: 16px; }
   .tab.on { background: var(--panel-2); }
   .tab.on::before {
+    content: ""; position: absolute;
     left: 0; right: auto; top: 9px; bottom: 9px; width: 3px; height: auto;
     border-radius: 0 3px 3px 0; background: var(--accent);
   }

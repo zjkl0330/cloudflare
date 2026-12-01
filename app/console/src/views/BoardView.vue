@@ -762,7 +762,7 @@ button.sm { height: 28px; padding: 0 10px; font-size: var(--t-2xs); }
 .toolbar { display: flex; align-items: center; justify-content: space-between; gap: 10px;
   padding: 0; margin-bottom: 10px; background: transparent; border: 0; box-shadow: none; }
 .srcnote { margin: -2px 2px 10px; font-size: var(--t-2xs); color: var(--muted); line-height: 1.5; }
-.seg { display: inline-flex; background: var(--panel-2); border: 1px solid var(--line); border-radius: var(--r-sm); padding: 3px; gap: 2px; }
+.seg { display: inline-flex; background: var(--panel-2); border: 1px solid var(--line); border-radius: var(--r-sm); padding: 2px; gap: 2px; }
 .seg-b { border: 0; background: none; color: var(--fg-2, inherit); font-size: var(--t-xs); padding: 5px 12px; border-radius: var(--r-sm); cursor: pointer; transition: background .12s, color .12s; }
 .seg-b:hover { color: inherit; }
 .seg-b.on { background: var(--panel); color: var(--fg); font-weight: 600; box-shadow: inset 0 0 0 1px var(--line); }
@@ -817,11 +817,11 @@ button.sm { height: 28px; padding: 0 10px; font-size: var(--t-2xs); }
 .dial-at { font-size: var(--t-2xs); color: var(--muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .dial-v { display: flex; align-items: baseline; gap: 7px; margin-top: 6px; }
 /* clamp：320px 窄屏上 "1,234,567" 用 44px 会溢出，按视口收，上限仍是 44 */
-.dial-n { font-family: var(--font-num); font-size: clamp(30px, 10vw, 40px); line-height: 1.05;
-  font-weight: 600; letter-spacing: -.035em; color: var(--fg);
+.dial-n { font-family: var(--font-ui); font-size: clamp(28px, 9vw, 34px); line-height: 1.05;
+  font-weight: 600; letter-spacing: -.025em; color: var(--fg);
   font-variant-numeric: tabular-nums; }
 .dial-u { font-size: var(--t-sm); color: var(--muted); font-family: var(--font-num); }
-.dial-d { margin-top: 3px; font-size: var(--t-xs); font-family: var(--font-num); font-variant-numeric: tabular-nums; }
+.dial-d { margin-top: 3px; font-size: var(--t-xs); font-variant-numeric: tabular-nums; }
 .dial-d.up { color: var(--ok); }
 .dial-d.down { color: var(--bad); }
 .dial-d.warn { color: var(--warn); }

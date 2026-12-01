@@ -253,6 +253,9 @@ async function saveRename(a: CfAccount) {
     <UpdateDialog v-if="updateInfo && showUpdate" :info="updateInfo" @close="showUpdate = false" />
     <QuickIndex v-if="indexOpen" @close="indexOpen = false" />
 
+    <!-- 底栏玻璃：压暗层与胶囊同 inset / 同高 / 同圆角，超出圆角就成「糊方框套胶囊」。
+         pointer-events:none，只负责把背后的正文压下去。 -->
+    <div v-if="isRoot" class="glass-backdrop" aria-hidden="true" />
     <nav v-if="isRoot" class="tabbar" aria-label="主导航">
       <!-- 桌面档底栏转成左栏后，栏顶要有个名字压阵（不然五个键孤零零贴在浏览器边上）。
            手机档 display:none，不占网格格，所以底栏那 5 列的判定一个字没动。 -->

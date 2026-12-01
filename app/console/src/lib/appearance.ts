@@ -22,7 +22,7 @@ export interface Appearance {
 }
 
 export const DEFAULT_APPEARANCE: Appearance = {
-  tabbar: "solid",
+  tabbar: "float",
   label: "text",
   motion: "full",
   density: "cozy",
@@ -31,8 +31,8 @@ export const DEFAULT_APPEARANCE: Appearance = {
 };
 
 export const TABBAR_OPTIONS: { value: TabbarStyle; label: string }[] = [
-  { value: "solid", label: "贴底通栏" },
   { value: "float", label: "悬浮胶囊" },
+  { value: "solid", label: "贴底通栏" },
 ];
 export const LABEL_OPTIONS: { value: TabbarLabel; label: string }[] = [
   { value: "text", label: "图标 + 文字" },
@@ -60,7 +60,7 @@ export function loadAppearance(): Appearance {
     const raw = localStorage.getItem(KEY);
     const p = raw ? (JSON.parse(raw) as Partial<Appearance>) : {};
     return {
-      tabbar: p.tabbar === "float" ? "float" : "solid",
+      tabbar: p.tabbar === "solid" ? "solid" : "float",
       label: p.label === "icon" ? "icon" : "text",
       motion: p.motion === "lite" ? "lite" : "full",
       density: p.density === "compact" ? "compact" : "cozy",
@@ -74,7 +74,7 @@ export function loadAppearance(): Appearance {
 
 export function saveAppearance(next: Appearance): Appearance {
   const v: Appearance = {
-    tabbar: next.tabbar === "float" ? "float" : "solid",
+    tabbar: next.tabbar === "solid" ? "solid" : "float",
     label: next.label === "icon" ? "icon" : "text",
     motion: next.motion === "lite" ? "lite" : "full",
     density: next.density === "compact" ? "compact" : "cozy",
