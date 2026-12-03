@@ -358,6 +358,13 @@ jobs:
           sed -i "s/^\([[:space:]]*\)versionName .*/\1versionName \"${{ steps.ver.outputs.version }}\"/" android/app/build.gradle
           grep -nE "versionCode|versionName" android/app/build.gradle | head -4
 
+          # 原生壳定制（应用内分片下载 APK 的插件 + 安装权限 + FileProvider）。
+          # android/ 在 .gitignore 里、每次 cap add 重建，所以必须从 native/ 打回来；
+          # 包名取生成的 MainActivity，APP_ID secret 换包名也能对上。
+          node native/apply.mjs
+          find android/app/src/main/java -name "ApkUpdaterPlugin.java" | head -1
+          grep -n "REQUEST_INSTALL_PACKAGES" android/app/src/main/AndroidManifest.xml
+
           if [ "$variant" = "release" ]; then
             : "${ANDROID_KEYSTORE_BASE64:?缺少 secrets.ANDROID_KEYSTORE_BASE64 —— release 包没有密钥就没法签名，宁愿红也别出个未签名的包}"
             printf '%s' "$ANDROID_KEYSTORE_BASE64" | base64 -d > "$RUNNER_TEMP/release.jks"
