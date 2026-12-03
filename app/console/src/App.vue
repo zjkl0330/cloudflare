@@ -86,10 +86,12 @@ function syncWatch() {
    * 比写死 48px 内缩靠谱，换任何表径都自动成立。 */
   const d = Math.min(w, h);
   const chord = (y: number) => 2 * Math.sqrt(Math.max(0, d * y - y * y));
-  const side = Math.round((d - chord(70)) / 2);   // 正文从顶栏(58)+12 处开始
-  const titleW = Math.round(chord(9));            // 标题在 y=9 起
+  const side = Math.round((d - chord(56)) / 2);   // 正文从顶栏(44)+12 处开始
+  const edge = Math.round((d - chord(18)) / 2);   // 顶栏按钮行在 y=18..44
+  const titleW = Math.round(chord(18) - 60);      // 中间留给标题的宽度（两侧让出按钮）
   const st = document.documentElement.style;
   st.setProperty("--round-side", `${Math.max(4, side)}px`);
+  st.setProperty("--round-edge", `${Math.max(10, edge)}px`);
   st.setProperty("--round-title-w", `${Math.max(56, titleW)}px`);
 }
 const navOpen = ref(false);

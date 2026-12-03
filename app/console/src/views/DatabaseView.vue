@@ -50,7 +50,7 @@ watch(reloadTick, () => { reloadKey.value++; });
 </script>
 
 <template>
-  <div>
+  <div class="dbview">
     <div class="seg" role="tablist" aria-label="存储类型">
       <button
         v-for="s in SEG" :key="s.k" role="tab" :aria-selected="store === s.k"

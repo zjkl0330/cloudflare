@@ -556,9 +556,15 @@ html[data-watch="1"] .lrow .right { max-width: 48%; }
 html[data-watch="1"] .grid { grid-template-columns: 1fr; }
 html[data-watch="1"] .zspeed { display: none; }
 html[data-watch="1"] .acts { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+/* 数据库三段切换：表上只有 199px，三个长页签按默认字号会折成两行，单独收一档 */
+html[data-watch="1"] .dbview .seg { padding: 2px; gap: 1px; }
+html[data-watch="1"] .dbview .seg-b { font-size: 10.5px; padding-left: 1px; padding-right: 1px; }
 /* 站点详情的「切换」不许被域名挤成两行（圆屏上 28px 高的按钮一换行就成两截） */
 html[data-watch="1"] .zdd { flex: none; }
 html[data-watch="1"] .zbtn { max-width: none; white-space: nowrap; }
+/* Zero Trust 的分页按钮：表上窄，计数的「–」会把按钮挤成两行，直接省掉 */
+html[data-watch="1"] .panes .seg-b { white-space: nowrap; }
+html[data-watch="1"] .panes .seg-b span { display: none; }
 /* 手表只留读数：口径注释（.under）整屏都是字，圆屏上直接省掉 */
 html[data-watch="1"] .under { display: none; }
 
@@ -567,39 +573,34 @@ html[data-watch="1"] .under { display: none; }
  * 整屏只剩 130px 的竖条、两边全是白边。
  * 现在三处贴边尺寸由 App.vue 按弦宽算好写进 --round-* 变量，任何表径都自动成立。 */
 html[data-watch="1"][data-watchshape="round"] .topbar {
-  /* 顶部圆弧也拿来用：标题放最上沿（那里弦宽只够一行短标题），按钮下移到下半部 */
-  height: calc(58px + var(--safe-top));
+  /* 顶栏压到 44px：标题和菜单并排一行，整体贴着圆的弦宽最宽处，不再分两行占掉半圈 */
+  height: calc(44px + var(--safe-top));
   min-height: 0;
   padding: var(--safe-top) 0 0;
-  background: linear-gradient(to bottom, var(--bg) 86%, rgb(var(--bg-rgb) / 0));
+  align-items: flex-end;
+  background: linear-gradient(to bottom, var(--bg) 88%, rgb(var(--bg-rgb) / 0));
   border-bottom: 0;
-  justify-content: flex-start;
 }
 html[data-watch="1"][data-watchshape="round"] .brand {
-  position: absolute; left: 50%; top: calc(var(--safe-top) + 9px); transform: translateX(-50%);
-  max-width: var(--round-title-w, 72px);
+  /* 左移 3px：长标题（Zero Trust）和右侧菜单键之间留出呼吸位，3px 肉眼看不出来偏 */
+  position: absolute; left: 50%; top: calc(var(--safe-top) + 23px); transform: translateX(calc(-50% - 3px));
+  max-width: var(--round-title-w, 64px);
   pointer-events: none;
 }
 html[data-watch="1"][data-watchshape="round"] .brand-tx { min-width: 0; }
 html[data-watch="1"][data-watchshape="round"] .brand-tx b {
-  display: block; font-size: 13px; line-height: 1.25;
+  display: block; font-size: 12px; line-height: 1.25;
   white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
 }
-/* 返回 / 菜单放在标题正下方居中（一级页只有菜单，详情页是「返回 + 菜单」一对），
- * 顶部圆弧留给标题，圆形表盘上左右对称。 */
+/* 返回 / 菜单贴圆的左右边（y=18..44 的弦宽刚好放得下这一行） */
 html[data-watch="1"][data-watchshape="round"] .back {
-  position: absolute; left: 50%; bottom: 0; margin: 0;
-  transform: translateX(calc(-100% - 8px));
+  position: absolute; left: var(--round-edge, 12%); bottom: 0; margin: 0;
 }
 html[data-watch="1"][data-watchshape="round"] .tb-act {
-  position: absolute; left: 50%; bottom: 0; right: auto;
-  transform: translateX(8px);
-}
-html[data-watch="1"][data-watchshape="round"] .shell:not(.detail) .tb-act {
-  transform: translateX(-50%);
+  position: absolute; right: var(--round-edge, 12%); left: auto; bottom: 0;
 }
 html[data-watch="1"][data-watchshape="round"] .back,
-html[data-watch="1"][data-watchshape="round"] .cfg { width: 28px; height: 28px; }
+html[data-watch="1"][data-watchshape="round"] .cfg { width: 26px; height: 26px; }
 html[data-watch="1"][data-watchshape="round"] .body {
   padding: 12px var(--round-side, 4%) calc(13% + env(safe-area-inset-bottom));
 }
