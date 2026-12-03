@@ -5,7 +5,7 @@
  *  - 网页/PWA 或 API 没给资产直链时，退回「打开下载页」。
  * 文案只留一句（同签名覆盖安装），不再铺说明。
  */
-import { computed, ref } from "vue";
+import { computed, onBeforeUnmount, ref } from "vue";
 import { assetMirrors, type UpdateInfo } from "../lib/version";
 import { ApkUpdater, canInAppInstall, downloadApk, type UpdateProgress } from "../lib/updater";
 import { bytes as fmtBytes } from "../lib/fmt";
@@ -74,6 +74,14 @@ async function installNow() {
     err.value = String((e as Error)?.message || e);
   }
 }
+
+// 关弹窗（稍后/遮罩）就掐掉后台下载：别让一个看不见的任务继续吃流量
+onBeforeUnmount(() => {
+  if (phase.value === "downloading") {
+    cancelled = true;
+    ApkUpdater.cancel().catch(() => {});
+  }
+});
 </script>
 
 <template>
