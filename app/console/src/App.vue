@@ -77,9 +77,20 @@ watch(() => route.fullPath, () => setPageSub(""));
  * 左右滑按底栏顺序切一级页，详情页右滑返回；菜单是全屏可点的入口清单。 */
 const watchMode = ref(false);
 function syncWatch() {
-  watchMode.value = Math.max(window.innerWidth, window.innerHeight) <= 520;
+  const w = window.innerWidth, h = window.innerHeight;
+  watchMode.value = Math.max(w, h) <= 520;
   document.documentElement.dataset.watch = watchMode.value ? "1" : "0";
   if (!watchMode.value) navOpen.value = false;
+  /* 圆屏几何：屏幕是个直径 d 的圆，离顶边 y 处能用的宽度只有弦宽 2√(d·y−y²)。
+   * 把内容左右边和标题最大宽按弦宽算成 px，CSS 直接读变量 ——
+   * 比写死 48px 内缩靠谱，换任何表径都自动成立。 */
+  const d = Math.min(w, h);
+  const chord = (y: number) => 2 * Math.sqrt(Math.max(0, d * y - y * y));
+  const side = Math.round((d - chord(70)) / 2);   // 正文从顶栏(58)+12 处开始
+  const titleW = Math.round(chord(9));            // 标题在 y=9 起
+  const st = document.documentElement.style;
+  st.setProperty("--round-side", `${Math.max(4, side)}px`);
+  st.setProperty("--round-title-w", `${Math.max(56, titleW)}px`);
 }
 const navOpen = ref(false);
 function goTab(to: string) { navOpen.value = false; nav.push(to); }
@@ -90,8 +101,10 @@ function watchAction(kind: "reload" | "index" | "settings") {
   else if (activeTab.value !== "settings") nav.push("/settings");
 }
 let sx = 0, sy = 0, swiping = false, swipedAt = 0;
-/** 这些控件自己要吃横向手势（输入、筛选、分段、下拉、横滑列表），不参与翻页 */
-const NO_SWIPE = "input,textarea,select,button,a,label,summary,details,.chip,.seg,.seg-b,.dchips,.cfind,.preview,.zdd,.sheet,.dialog,.jn,.dials,.tblwrap,[role=menu]";
+/** 这些控件自己要吃横向手势（输入、分段、下拉、横滑列表、地图/弹层），不参与翻页。
+ *  按钮/链接**不排除**：手表上整屏几乎都是可点的行，排除按钮等于整屏都不能翻页；
+ *  划动后那一下 click 由 onClickCapture 拦掉，点按（位移不够）照常生效。 */
+const NO_SWIPE = "input,textarea,select,.seg,.seg-b,.dchips,.cfind,.preview,.zdd,.sheet,.dialog,.jn,.dials,.tblwrap,.mapwrap,.wm-scrim,[role=menu]";
 function onTouchStart(e: TouchEvent) {
   if (!watchMode.value || e.touches.length !== 1) { swiping = false; return; }
   const t = e.target as Element | null;

@@ -556,37 +556,56 @@ html[data-watch="1"] .lrow .right { max-width: 48%; }
 html[data-watch="1"] .grid { grid-template-columns: 1fr; }
 html[data-watch="1"] .zspeed { display: none; }
 html[data-watch="1"] .acts { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+/* 站点详情的「切换」不许被域名挤成两行（圆屏上 28px 高的按钮一换行就成两截） */
+html[data-watch="1"] .zdd { flex: none; }
+html[data-watch="1"] .zbtn { max-width: none; white-space: nowrap; }
 /* 手表只留读数：口径注释（.under）整屏都是字，圆屏上直接省掉 */
 html[data-watch="1"] .under { display: none; }
 
 /* 圆屏：内容跟着圆的弦宽走，而不是把方屏往里缩一圈。
  * 旧写法是固定 46/48px 内缩 —— 在 454 物理像素（≈233 CSS px）的表上等于左右各切掉 1/5 屏宽，
- * 整屏只剩 130px 的竖条、两边全是白边。现在横向只留 4%（≈10px），
- * 上下用百分比让出圆弧，卡片在中段吃满圆的最宽处。 */
+ * 整屏只剩 130px 的竖条、两边全是白边。
+ * 现在三处贴边尺寸由 App.vue 按弦宽算好写进 --round-* 变量，任何表径都自动成立。 */
 html[data-watch="1"][data-watchshape="round"] .topbar {
-  /* 圆屏顶部只有底部一段弦宽够用：标题/菜单贴顶栏下沿排，避免被圆弧切掉。
-   * 不再铺一条直到屏幕边缘的直边：背景向下淡出，圆屏上不留"方框"感。 */
-  height: calc(56px + var(--safe-top));
+  /* 顶部圆弧也拿来用：标题放最上沿（那里弦宽只够一行短标题），按钮下移到下半部 */
+  height: calc(58px + var(--safe-top));
   min-height: 0;
-  align-items: flex-end;
-  padding: var(--safe-top) 12% 0;
-  background: linear-gradient(to bottom, var(--bg) 84%, rgb(var(--bg-rgb) / 0));
+  padding: var(--safe-top) 0 0;
+  background: linear-gradient(to bottom, var(--bg) 86%, rgb(var(--bg-rgb) / 0));
   border-bottom: 0;
+  justify-content: flex-start;
 }
-/* 一级页没有返回键，右侧却有一枚菜单键 —— 补一个同宽的透明占位，
- * 标题就落在屏幕正中，而不是被菜单键挤偏；占位本身在圆的边角里，看不到。 */
-html[data-watch="1"][data-watchshape="round"] .shell:not(.detail) .topbar::before {
-  content: ""; flex: none; width: 28px; height: 28px;
+html[data-watch="1"][data-watchshape="round"] .brand {
+  position: absolute; left: 50%; top: calc(var(--safe-top) + 9px); transform: translateX(-50%);
+  max-width: var(--round-title-w, 72px);
+  pointer-events: none;
+}
+html[data-watch="1"][data-watchshape="round"] .brand-tx { min-width: 0; }
+html[data-watch="1"][data-watchshape="round"] .brand-tx b {
+  display: block; font-size: 13px; line-height: 1.25;
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+/* 返回 / 菜单放在标题正下方居中（一级页只有菜单，详情页是「返回 + 菜单」一对），
+ * 顶部圆弧留给标题，圆形表盘上左右对称。 */
+html[data-watch="1"][data-watchshape="round"] .back {
+  position: absolute; left: 50%; bottom: 0; margin: 0;
+  transform: translateX(calc(-100% - 8px));
+}
+html[data-watch="1"][data-watchshape="round"] .tb-act {
+  position: absolute; left: 50%; bottom: 0; right: auto;
+  transform: translateX(8px);
+}
+html[data-watch="1"][data-watchshape="round"] .shell:not(.detail) .tb-act {
+  transform: translateX(-50%);
 }
 html[data-watch="1"][data-watchshape="round"] .back,
 html[data-watch="1"][data-watchshape="round"] .cfg { width: 28px; height: 28px; }
 html[data-watch="1"][data-watchshape="round"] .body {
-  padding: 6% 4% calc(13% + env(safe-area-inset-bottom));
+  padding: 12px var(--round-side, 4%) calc(13% + env(safe-area-inset-bottom));
 }
 html[data-watch="1"][data-watchshape="round"] .shell.detail .body { padding-bottom: calc(13% + env(safe-area-inset-bottom)); }
 html[data-watch="1"][data-watchshape="round"] .card { border-radius: 14px; }
 html[data-watch="1"][data-watchshape="round"] .dtop { gap: 6px; }
-html[data-watch="1"][data-watchshape="round"] .zbtn { max-width: 46%; }
 
 /* 手表主导航：全屏遮罩 + 居中的圆角清单 */
 .wm-scrim {
