@@ -261,6 +261,10 @@ function open(r: BoardRow, c?: string) {
   font-size: var(--t-2xs); color: var(--muted);
   overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
 }
+/* 手表：4 格排成 2×2，数字给足尺寸，圆屏上先读到数再读到说明 */
+html[data-watch="1"] .bstats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+html[data-watch="1"] .bstat { padding: 10px 12px; }
+html[data-watch="1"] .bn { font-size: var(--t-xl); }
 
 /* 不用全局 .rows：它带 8px gap，这里要的是连续行 + 分隔线 */
 .blist { display: flex; flex-direction: column; }

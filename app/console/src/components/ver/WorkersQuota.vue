@@ -97,6 +97,12 @@ const barItems = computed(() => shownRows.value.map((r) => ({ label: r.service, 
 const barMax = computed(() => Math.max(1, ...rows.value.map((r) => r.count ?? 0)));
 
 const pct = (v: number, limit: number) => Math.min(100, Math.max(0, (v / limit) * 100));
+/** 手表上把第一条额度画成一圈仪表：圆屏里直线进度条没有「表盘」的感觉 */
+const RING_R = 50;
+const RING_C = 2 * Math.PI * RING_R;
+const primary = computed(() => quotaRows.value[0] ?? null);
+const ringPct = computed(() => (primary.value ? pct(primary.value.usage ?? 0, primary.value.limit) : 0));
+const ringOffset = computed(() => RING_C * (1 - ringPct.value / 100));
 const calOpen = ref(false);
 const windowLabel = computed(() => {
   const u = usage.value;
@@ -132,6 +138,24 @@ const windowLabel = computed(() => {
     </div>
 
     <AsyncBlock :loading="loading && !usage" :err="err" :has="events !== null" empty-text="这个窗口里没有事件（不是没取到）" can-retry @retry="load">
+      <!-- 手表：一条额度一整圈，读数在圆心，像仪表而不是缩小的手机卡片 -->
+      <div v-if="primary" class="ringwrap">
+        <div class="ringbox">
+          <svg viewBox="0 0 120 120" class="ring" aria-hidden="true">
+            <circle cx="60" cy="60" :r="RING_R" class="ring-bg" />
+            <circle cx="60" cy="60" :r="RING_R" class="ring-fg" :stroke-dasharray="RING_C" :stroke-dashoffset="ringOffset" />
+          </svg>
+          <div class="ring-in">
+            <b>{{ Math.round(ringPct) }}<small>%</small></b>
+            <span>{{ primary.kind === "ok" ? primary.name : "没取到" }}</span>
+          </div>
+        </div>
+        <div class="ring-meta">
+          <template v-if="primary.kind === 'ok'">{{ num(primary.usage) }} / {{ num(primary.limit) }}</template>
+          <template v-else>上限 {{ num(primary.limit) }} / 日</template>
+        </div>
+      </div>
+
       <!-- 每日额度：只留接口能给准的两条（Workers 请求数 / 可观测性事件） -->
       <div v-for="q in shownOk" :key="q.key" class="quota" :class="{ na: q.kind !== 'ok' }">
         <div class="qhead">
@@ -147,7 +171,7 @@ const windowLabel = computed(() => {
       </div>
       <!-- 次要入口合并成一行；按 Worker 分布默认折叠，不跟主读数抢版面 -->
       <div v-if="okRows.length > VISIBLE_QUOTA || rows.length" class="qfoot">
-        <button v-if="okRows.length > VISIBLE_QUOTA" type="button" class="fold" @click="showAllQuota = !showAllQuota">
+        <button v-if="okRows.length > VISIBLE_QUOTA" type="button" class="fold fold-q" @click="showAllQuota = !showAllQuota">
           {{ showAllQuota ? "收起额度（只看最多那条）" : `展开可测额度（还有 ${okRows.length - VISIBLE_QUOTA} 条）` }}
         </button>
         <button v-if="rows.length" type="button" class="fold" @click="distOpen = !distOpen">
@@ -198,5 +222,22 @@ const windowLabel = computed(() => {
 .fold:hover { color: var(--accent); }
 .qfoot { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; margin-top: 8px; }
 .qfoot .fold { margin-top: 0; }
+
+/* ---------- 手表：额度仪表盘 ---------- */
+.ringwrap { display: none; }
+.ringbox { position: relative; width: 124px; height: 124px; }
+.ring { display: block; width: 124px; height: 124px; transform: rotate(-90deg); }
+.ring-bg { fill: none; stroke: var(--line); stroke-width: 7; }
+.ring-fg { fill: none; stroke: var(--accent); stroke-width: 7; stroke-linecap: round; transition: stroke-dashoffset .45s ease; }
+.ring-in {
+  position: absolute; top: 0; right: 0; bottom: 0; left: 0; inset: 0;
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1px;
+}
+.ring-in b { font-family: var(--font-num); font-size: 27px; font-weight: 600; letter-spacing: -.03em; line-height: 1; font-variant-numeric: tabular-nums; }
+.ring-in b small { font-size: 12px; margin-left: 1px; color: var(--muted); font-weight: 500; }
+.ring-in span { max-width: 88px; text-align: center; font-size: 10px; line-height: 1.25; color: var(--muted); }
+.ring-meta { font-family: var(--font-num); font-size: 11px; color: var(--muted); font-variant-numeric: tabular-nums; }
+html[data-watch="1"] .ringwrap { display: flex; flex-direction: column; align-items: center; gap: 4px; margin: 4px 0 8px; }
+html[data-watch="1"] .quota, html[data-watch="1"] .fold-q { display: none; }
 code { font-family: var(--font-num); }
 </style>
