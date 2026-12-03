@@ -477,6 +477,10 @@ jobs:
           # 这样下一次构建能从 tag 直接读出上一个版本、自动 +1。
           tag="v${{ steps.apk.outputs.ver }}"
           asset="android/app/build/outputs/apk/release/${{ steps.apk.outputs.file }}"
+          # 固定别名：应用内更新的下载地址是 releases/latest/download/cf-console-latest.apk，
+          # 不依赖每次带 sha 的文件名（atom 兜底拿不到 assets 清单时也能直链下载）。
+          alias="android/app/build/outputs/apk/release/cf-console-latest.apk"
+          cp "$asset" "$alias"
           # 幂等：同一个 sha 重跑时 tag 已存在会让 create 直接失败 —— 先清掉再发。
           gh release delete "$tag" --yes --cleanup-tag 2>/dev/null || true
           cat > /tmp/notes.md <<'NOTES_EOF'
@@ -498,7 +502,7 @@ jobs:
 
           > 由 `.github/workflows/cf-console-build.yml` 自动构建并发布。
           NOTES_EOF
-          gh release create "$tag" "$asset" \
+          gh release create "$tag" "$asset" "$alias" \
             --title "CF 控制台 ${{ steps.apk.outputs.ver }} (${{ steps.apk.outputs.sha }})" \
             --notes-file /tmp/notes.md
           echo "Release: https://github.com/${{ github.repository }}/releases/tag/$tag" >> "$GITHUB_STEP_SUMMARY"

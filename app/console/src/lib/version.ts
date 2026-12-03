@@ -8,7 +8,8 @@
  * 三级回退（谁先出数用谁）：**API 直连 → releases.atom 经加速 → atom 直连**。
  * 为什么 API 不走加速：加速域名的路径形式是 <accel>/<owner>/<repo>/...（0.1.7 实测确认），
  * api.github.com 没有 owner/repo 结构、代理不了；而 releases.atom 是 github.com 路径、必在放行
- * 范围里。它没有资产清单，兜底时下载按钮退化为「打开发行说明页」。
+ * 范围里。atom 没有资产清单，但发布时另存了一份固定别名 cf-console-latest.apk，
+ * 所以三级都能给出应用内下载地址。
  * 任何一级的 HTTP 404/5xx 都算"此路不通"继续回退（0.1.4 踩过：404 被当成终局直接报错）；
  * 三级全空才报错 —— 绝不把"读不到"说成"已是最新"。
  */
@@ -58,8 +59,31 @@ export interface UpdateInfo {
   version: string;
   /** 发行说明页（该版本的 tag 页） */
   notesUrl: string;
-  /** 下载入口：就开 Releases 页面让人挑包，不再直链 APK 文件（文件名含 sha，拼错一次就是 404） */
+  /** 下载入口：Releases 页面（应用内下载失败时的兜底） */
   downloadUrl: string;
+  /** APK 直链（API 给 sha 命名资产；atom 兜底给固定别名 cf-console-latest.apk） */
+  assetUrl?: string;
+  /** APK 字节数（来自 API，用来核对分片下载的总长度） */
+  assetSize?: number;
+  /** APK 文件名（来自 API，装到本机时沿用） */
+  assetName?: string;
+}
+
+/**
+ * 固定别名资产：CI 每次都把 APK 另存一份 `cf-console-latest.apk` 发到 Release，
+ * 于是 `releases/latest/download/cf-console-latest.apk` 永远指向最新包 ——
+ * atom 兜底（拿不到 assets 清单）时也能应用内下载，不必回下载页挑文件名。
+ */
+const LATEST_ASSET = `https://github.com/${REPO}/releases/latest/download/cf-console-latest.apk`;
+
+/**
+ * APK 的下载候选：每个加速域名一条 + 直连 GitHub 兜底。
+ * 应用内下载先探测谁支持 Range（切片），再决定 4 线程还是单流。
+ */
+export function assetMirrors(assetUrl: string): string[] {
+  const list = ACCEL_BASES.map((b) => viaAccel(b, assetUrl));
+  list.push(assetUrl);
+  return Array.from(new Set(list));
 }
 
 /** 只认 x.y.z 三段数字；比较不了（空/乱码）一律当"没有新版本"，宁可漏报不误报 */
@@ -107,10 +131,18 @@ function fromApi(text: string): UpdateInfo | null {
     const j = JSON.parse(text);
     const remote = String(j?.tag_name || "").replace(/^v/i, "");
     if (!remote) return null;
+    // 资产清单里挑 APK：优先 .apk，其次带 browser_download_url 的第一条
+    const assets = Array.isArray(j?.assets) ? j.assets : [];
+    const apk =
+      assets.find((a: { name?: string; browser_download_url?: string }) => /\.apk$/i.test(a?.name || "") && a?.browser_download_url) ||
+      null;
     return {
       version: remote,
       notesUrl: ACCEL_BASE ? viaAccel(ACCEL_BASE, `https://github.com/${REPO}/releases/tag/v${remote}`) : `https://github.com/${REPO}/releases/tag/v${remote}`,
       downloadUrl: ACCEL_BASE ? viaAccel(ACCEL_BASE, `https://github.com/${REPO}/releases/`) : `https://github.com/${REPO}/releases/`,
+      assetUrl: apk?.browser_download_url || LATEST_ASSET,
+      assetSize: Number(apk?.size) || undefined,
+      assetName: apk?.name || undefined,
     };
   } catch {
     return null;
@@ -126,6 +158,7 @@ function fromAtom(text: string, base: string): UpdateInfo | null {
     version: remote,
     notesUrl: base ? viaAccel(base, `https://github.com/${REPO}/releases/tag/v${remote}`) : `https://github.com/${REPO}/releases/tag/v${remote}`,
     downloadUrl: base ? viaAccel(base, `https://github.com/${REPO}/releases/`) : `https://github.com/${REPO}/releases/`,
+    assetUrl: LATEST_ASSET,
   };
 }
 

@@ -240,7 +240,7 @@ const unmatched = computed(() => {
 
 <template>
   <div class="map">
-    <div class="skeleton small muted" v-if="geoLoading">底图加载中（约 143 KB，只下一次）…</div>
+    <div class="skeleton small muted" v-if="geoLoading">底图加载中…</div>
     <div class="skeleton small muted" v-else-if="geoErr">底图没加载出来：{{ geoErr }}（下面的排行条不受影响）</div>
 
     <template v-else-if="geo">
@@ -290,7 +290,6 @@ const unmatched = computed(() => {
       </div>
 
       <div class="sel small" v-if="selLine">{{ selLine }}</div>
-      <div class="small muted cap" v-else>点一个国家看它的数 · 双指捏合/滚轮缩放、单指按住拖动平移（地图是采样面，跟下面那条排行条同源）</div>
       <div class="small muted cap" v-if="unmatched.length">地图上没有这些码，只在条里出现：{{ unmatched.join("、") }}</div>
     </template>
   </div>

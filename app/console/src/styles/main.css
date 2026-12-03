@@ -556,6 +556,8 @@ html[data-watch="1"] .lrow .right { max-width: 48%; }
 html[data-watch="1"] .grid { grid-template-columns: 1fr; }
 html[data-watch="1"] .zspeed { display: none; }
 html[data-watch="1"] .acts { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+/* 手表只留读数：口径注释（.under）整屏都是字，圆屏上直接省掉 */
+html[data-watch="1"] .under { display: none; }
 
 /* 圆屏：四周按内切圆收边，首屏内容不要贴到被裁掉的角里 */
 html[data-watch="1"][data-watchshape="round"] .topbar { padding-left: 16px; padding-right: 16px; }

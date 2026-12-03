@@ -784,6 +784,9 @@ button.sm { height: 28px; padding: 0 10px; font-size: var(--t-2xs); }
 .st { flex: 1; min-width: 0; font-size: var(--t-xs); line-height: 1.45;
   display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
 .sa { flex: none; font-size: var(--t-2xs); color: var(--muted); text-decoration: underline; text-underline-offset: 3px; }
+/* 手表：状态条压成一行，结论全文留给点开的弹窗，圆屏上不铺第二行字 */
+html[data-watch="1"] .st { -webkit-line-clamp: 1; white-space: nowrap; text-overflow: ellipsis; display: block; }
+html[data-watch="1"] .sa { display: none; }
 
 /* ---------- 二级页入口（补充指标 + 下钻）：一行，不是一张浮起来的卡 ---------- */
 .deep {
