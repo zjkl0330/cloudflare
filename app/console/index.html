@@ -57,13 +57,14 @@
           box.style.display = "block";
           box.textContent = "启动失败\n\n" + text + "\n\n请把这段文字发回，或在设置页检查网关地址。";
         }
+        // resource error（脚本 404 / 被拦截）不会冒泡，必须用 capture 才收得到
         window.addEventListener("error", function (e) {
           if (window.__cfMounted) return;              // App 已经起来：局部错误交给界面自己报
           var tag = e.target && e.target.tagName;
           if (!e.message && tag !== "SCRIPT") return;  // 图标/图片这类资源错误不弹整屏
           var where = e.filename ? "\n" + e.filename + ":" + e.lineno + ":" + e.colno : "";
           show((e.message || "脚本加载失败（可能是 WebView 版本过旧）") + where);
-        });
+        }, true);
         window.addEventListener("unhandledrejection", function (e) {
           if (window.__cfMounted) return;
           var r = e.reason;
