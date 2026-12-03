@@ -33,13 +33,36 @@ applyAppearance(loadAppearance());
 const app = createApp(App);
 app.use(createPinia());
 app.use(router);
-app.mount("#app");
+try {
+  app.mount("#app");
+  (window as any).__cfMounted = true;
+} catch (e) {
+  // 启动失败时把原因摊在 index.html 的 #bootfail 上，不留白屏
+  const box = document.getElementById("bootfail");
+  if (box) {
+    box.style.display = "block";
+    box.textContent = "启动失败\n\n" + String((e as Error)?.stack || e);
+  }
+  throw e;
+}
 
-// 只在生产构建里注册 SW；开发期注册会让 vite 的改动被旧缓存吃掉
+// 只在生产构建里注册 SW；开发期注册会让 vite 的改动被旧缓存吃掉。
+// APK（Capacitor 原生壳）里不注册：assets 本来就在本地包里，SW 只会让升级后
+// 旧缓存和新 index 对不上，表现为启动白屏 —— 顺便把历史版本留下的注册清掉。
 if (import.meta.env.PROD && "serviceWorker" in navigator) {
-  navigator.serviceWorker.register("/sw.js").catch(() => {
-    /* 注册失败不影响使用，最坏情况就是没有离线缓存 */
-  });
+  void (async () => {
+    try {
+      const { Capacitor } = await import("@capacitor/core");
+      if (Capacitor.isNativePlatform()) {
+        const regs = await navigator.serviceWorker.getRegistrations();
+        await Promise.all(regs.map((r) => r.unregister()));
+        return;
+      }
+    } catch { /* 不是原生壳就按网页继续 */ }
+    navigator.serviceWorker.register("/sw.js").catch(() => {
+      /* 注册失败不影响使用，最坏情况就是没有离线缓存 */
+    });
+  })();
 }
 
 /* ---------- 安卓返回键：不直接退出应用（2026-10-19） ----------

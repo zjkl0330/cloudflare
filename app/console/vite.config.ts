@@ -48,7 +48,10 @@ export default defineConfig(() => {
     plugins: [vue()],
     server: { host, port: uiPort, strictPort: true, proxy },
     preview: { host, port: previewPort, strictPort: true, proxy },
-    build: { target: "es2022", sourcemap: false },
+    // Android 11 手表 / 老 WebView 也能解析：ES2022 的私有字段、逻辑赋值、
+    // 可选链等语法在旧 WebView 上是直接 SyntaxError，表现为启动白屏。
+    // 同时由 index.html 的内联脚本补 Object.hasOwn / toSorted 这类新内建方法。
+    build: { target: "es2017", sourcemap: false },
     define: {
       // 版本检查（lib/version.ts）用：编译期替换成字面量，运行时不用再发请求
       __APP_VERSION__: JSON.stringify(APP_VERSION),

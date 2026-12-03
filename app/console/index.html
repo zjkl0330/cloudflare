@@ -41,7 +41,103 @@
     <title>CF 控制台</title>
   </head>
   <body>
-    <div id="app"></div>
+    <div id="app">
+      <div id="boot" style="min-height:100vh;display:flex;flex-direction:column;gap:6px;align-items:center;justify-content:center;font:14px/1.5 -apple-system,'Noto Sans CJK SC',sans-serif;color:#3d454f;background:#f4f6f8">
+        <b style="font-size:15px;color:#15181d">CF 控制台</b>
+        <span style="font-size:12px;opacity:.7">正在加载…</span>
+      </div>
+    </div>
+    <!-- 启动失败兜底：脚本解析失败 / setup 抛错时，把错误摊开显示，别留一块白屏 -->
+    <div id="bootfail" style="display:none;position:fixed;top:0;right:0;bottom:0;left:0;inset:0;z-index:99999;overflow:auto;padding:24px;background:#fff;color:#15181d;font:13px/1.6 -apple-system,'Noto Sans CJK SC',sans-serif;white-space:pre-wrap"></div>
+    <script>
+      (function () {
+        var box = document.getElementById("bootfail");
+        function show(text) {
+          if (!box || box.style.display === "block") return;
+          box.style.display = "block";
+          box.textContent = "启动失败\n\n" + text + "\n\n请把这段文字发回，或在设置页检查网关地址。";
+        }
+        window.addEventListener("error", function (e) {
+          if (window.__cfMounted) return;              // App 已经起来：局部错误交给界面自己报
+          var tag = e.target && e.target.tagName;
+          if (!e.message && tag !== "SCRIPT") return;  // 图标/图片这类资源错误不弹整屏
+          var where = e.filename ? "\n" + e.filename + ":" + e.lineno + ":" + e.colno : "";
+          show((e.message || "脚本加载失败（可能是 WebView 版本过旧）") + where);
+        });
+        window.addEventListener("unhandledrejection", function (e) {
+          if (window.__cfMounted) return;
+          var r = e.reason;
+          show("未处理的 Promise 拒绝\n" + ((r && (r.stack || r.message)) || String(r)));
+        });
+      })();
+    </script>
+    <script>
+      /* ---------- 老 WebView（Android 11 手表等）的内建方法补齐 ----------
+       * 只用 ES5 写法：这段本身要在旧引擎里先跑通，不能再用可选链/逻辑赋值。
+       * APK 的 origin 是 https://localhost，浏览器预览同样是 localhost，
+       * 所以这里顺手把历史版本注册的 Service Worker 清掉（原生壳里不需要它）。 */
+      (function () {
+        function def(obj, key, fn) {
+          try { Object.defineProperty(obj, key, { value: fn, writable: true, configurable: true }); } catch (e) { obj[key] = fn; }
+        }
+        if (!Object.hasOwn) {
+          def(Object, "hasOwn", function (o, k) { return Object.prototype.hasOwnProperty.call(o, k); });
+        }
+        if (!Array.prototype.at) {
+          def(Array.prototype, "at", function (i) {
+            var n = this.length, k = Math.trunc(i) || 0;
+            if (k < 0) k += n;
+            return k >= 0 && k < n ? this[k] : undefined;
+          });
+        }
+        if (!Array.prototype.toSorted) {
+          def(Array.prototype, "toSorted", function (f) { return this.slice().sort(f); });
+        }
+        if (!Array.prototype.toReversed) {
+          def(Array.prototype, "toReversed", function () { return this.slice().reverse(); });
+        }
+        if (!Array.prototype.toSpliced) {
+          def(Array.prototype, "toSpliced", function (start, count) {
+            var copy = this.slice();
+            var args = Array.prototype.slice.call(arguments);
+            copy.splice.apply(copy, args);
+            return copy;
+          });
+        }
+        if (!Array.prototype.with) {
+          def(Array.prototype, "with", function (i, v) {
+            var copy = this.slice(), k = i < 0 ? this.length + i : i;
+            if (k < 0 || k >= copy.length) throw new RangeError("Invalid index");
+            copy[k] = v;
+            return copy;
+          });
+        }
+        if (!Array.prototype.findLast) {
+          def(Array.prototype, "findLast", function (fn, thisArg) {
+            for (var i = this.length - 1; i >= 0; i--) if (fn.call(thisArg, this[i], i, this)) return this[i];
+            return undefined;
+          });
+        }
+        if (!Array.prototype.findLastIndex) {
+          def(Array.prototype, "findLastIndex", function (fn, thisArg) {
+            for (var i = this.length - 1; i >= 0; i--) if (fn.call(thisArg, this[i], i, this)) return i;
+            return -1;
+          });
+        }
+        if (!window.globalThis) window.globalThis = window;
+        if (!window.queueMicrotask) {
+          window.queueMicrotask = function (fn) { Promise.resolve().then(fn); };
+        }
+        // 原生壳里不再使用 SW：清掉旧版本注册，避免升级后壳缓存和 index 对不上
+        try {
+          if ((location.hostname === "localhost" || location.hostname === "127.0.0.1") && "serviceWorker" in navigator) {
+            navigator.serviceWorker.getRegistrations().then(function (rs) {
+              rs.forEach(function (r) { r.unregister(); });
+            }).catch(function () {});
+          }
+        } catch (e) { /* 没 SW 就算了 */ }
+      })();
+    </script>
     <script type="module" src="/src/main.ts"></script>
   </body>
 </html>
