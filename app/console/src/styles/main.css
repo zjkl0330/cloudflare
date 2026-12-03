@@ -559,12 +559,34 @@ html[data-watch="1"] .acts { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 /* 手表只留读数：口径注释（.under）整屏都是字，圆屏上直接省掉 */
 html[data-watch="1"] .under { display: none; }
 
-/* 圆屏：四周按内切圆收边，首屏内容不要贴到被裁掉的角里 */
-html[data-watch="1"][data-watchshape="round"] .topbar { padding-left: 16px; padding-right: 16px; }
-html[data-watch="1"][data-watchshape="round"] .body { padding: 46px 48px 46px; }
-html[data-watch="1"][data-watchshape="round"] .shell.detail .body { padding-bottom: 46px; }
+/* 圆屏：内容跟着圆的弦宽走，而不是把方屏往里缩一圈。
+ * 旧写法是固定 46/48px 内缩 —— 在 454 物理像素（≈233 CSS px）的表上等于左右各切掉 1/5 屏宽，
+ * 整屏只剩 130px 的竖条、两边全是白边。现在横向只留 4%（≈10px），
+ * 上下用百分比让出圆弧，卡片在中段吃满圆的最宽处。 */
+html[data-watch="1"][data-watchshape="round"] .topbar {
+  /* 圆屏顶部只有底部一段弦宽够用：标题/菜单贴顶栏下沿排，避免被圆弧切掉。
+   * 不再铺一条直到屏幕边缘的直边：背景向下淡出，圆屏上不留"方框"感。 */
+  height: calc(56px + var(--safe-top));
+  min-height: 0;
+  align-items: flex-end;
+  padding: var(--safe-top) 12% 0;
+  background: linear-gradient(to bottom, var(--bg) 84%, rgb(var(--bg-rgb) / 0));
+  border-bottom: 0;
+}
+/* 一级页没有返回键，右侧却有一枚菜单键 —— 补一个同宽的透明占位，
+ * 标题就落在屏幕正中，而不是被菜单键挤偏；占位本身在圆的边角里，看不到。 */
+html[data-watch="1"][data-watchshape="round"] .shell:not(.detail) .topbar::before {
+  content: ""; flex: none; width: 28px; height: 28px;
+}
+html[data-watch="1"][data-watchshape="round"] .back,
+html[data-watch="1"][data-watchshape="round"] .cfg { width: 28px; height: 28px; }
+html[data-watch="1"][data-watchshape="round"] .body {
+  padding: 6% 4% calc(13% + env(safe-area-inset-bottom));
+}
+html[data-watch="1"][data-watchshape="round"] .shell.detail .body { padding-bottom: calc(13% + env(safe-area-inset-bottom)); }
+html[data-watch="1"][data-watchshape="round"] .card { border-radius: 14px; }
 html[data-watch="1"][data-watchshape="round"] .dtop { gap: 6px; }
-html[data-watch="1"][data-watchshape="round"] .zbtn { max-width: 112px; }
+html[data-watch="1"][data-watchshape="round"] .zbtn { max-width: 46%; }
 
 /* 手表主导航：全屏遮罩 + 居中的圆角清单 */
 .wm-scrim {

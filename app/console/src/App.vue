@@ -90,8 +90,8 @@ function watchAction(kind: "reload" | "index" | "settings") {
   else if (activeTab.value !== "settings") nav.push("/settings");
 }
 let sx = 0, sy = 0, swiping = false, swipedAt = 0;
-/** 这些控件自己要吃横向手势（输入、筛选、分段、下拉），不参与翻页 */
-const NO_SWIPE = "input,textarea,select,button,a,label,summary,details,.chip,.seg,.seg-b,.dchips,.cfind,.preview,.zdd,.sheet,.dialog,[role=menu]";
+/** 这些控件自己要吃横向手势（输入、筛选、分段、下拉、横滑列表），不参与翻页 */
+const NO_SWIPE = "input,textarea,select,button,a,label,summary,details,.chip,.seg,.seg-b,.dchips,.cfind,.preview,.zdd,.sheet,.dialog,.jn,.dials,.tblwrap,[role=menu]";
 function onTouchStart(e: TouchEvent) {
   if (!watchMode.value || e.touches.length !== 1) { swiping = false; return; }
   const t = e.target as Element | null;
