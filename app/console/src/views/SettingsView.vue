@@ -14,6 +14,7 @@ import { boardPrefs, SUB_TILE_LABELS, toggleSubTile } from "../lib/boardPrefs";
 import {
   loadAppearance, saveAppearance,
   TABBAR_OPTIONS, LABEL_OPTIONS, MOTION_OPTIONS, DENSITY_OPTIONS, SIZE_OPTIONS, SUB_OPTIONS,
+  WATCH_SHAPE_OPTIONS,
   type Appearance,
 } from "../lib/appearance";
 import {
@@ -650,6 +651,13 @@ async function clearGitTok(p: GitPlatform) {
         <div class="opt-h">顶栏副题</div>
         <div class="row">
           <button v-for="o in SUB_OPTIONS" :key="o.value" class="chip" :class="{ on: look.sub === o.value }" @click="setLook({ sub: o.value })">{{ o.label }}</button>
+        </div>
+      </div>
+      <div class="opt">
+        <div class="opt-h">手表屏幕形态</div>
+        <div class="small muted" style="margin-bottom: 6px">只在手表（两个方向都不超过 520px）布局下生效；圆屏按内切圆多留安全边。</div>
+        <div class="row">
+          <button v-for="o in WATCH_SHAPE_OPTIONS" :key="o.value" class="chip" :class="{ on: look.watchshape === o.value }" @click="setLook({ watchshape: o.value })">{{ o.label }}</button>
         </div>
       </div>
       <div class="opt">

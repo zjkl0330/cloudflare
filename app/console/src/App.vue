@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, onMounted, ref, watch } from "vue";
+import { computed, onMounted, onUnmounted, ref, watch } from "vue";
 import { useRoute, useRouter } from "vue-router";
 import { useGatewayStore } from "./stores/gateway";
 import { gwHealth, isNativeApp } from "./lib/api";
@@ -71,6 +71,55 @@ const subtitle = computed(() => pageSub.value || (isRoot.value ? SUBTITLES[activ
 const ROOT_NAMES = new Set(["domains", "compute", "board", "database", "zero-trust"]);
 const isRoot = computed(() => ROOT_NAMES.has(String(route.name ?? "")));
 watch(() => route.fullPath, () => setPageSub(""));
+
+/* ---------- 手表（Wear OS / Android 11，圆屏与方屏共用） ----------
+ * 两个方向都不超过 520px 就按手表处理：隐藏底栏，顶栏只留返回 + 屏名 + 菜单；
+ * 左右滑按底栏顺序切一级页，详情页右滑返回；菜单是全屏可点的入口清单。 */
+const watchMode = ref(false);
+function syncWatch() {
+  watchMode.value = Math.max(window.innerWidth, window.innerHeight) <= 520;
+  document.documentElement.dataset.watch = watchMode.value ? "1" : "0";
+  if (!watchMode.value) navOpen.value = false;
+}
+const navOpen = ref(false);
+function goTab(to: string) { navOpen.value = false; nav.push(to); }
+function watchAction(kind: "reload" | "index" | "settings") {
+  navOpen.value = false;
+  if (kind === "reload") requestReload();
+  else if (kind === "index") indexOpen.value = true;
+  else if (activeTab.value !== "settings") nav.push("/settings");
+}
+let sx = 0, sy = 0, swiping = false, swipedAt = 0;
+/** 这些控件自己要吃横向手势（输入、筛选、分段、下拉），不参与翻页 */
+const NO_SWIPE = "input,textarea,select,button,a,label,summary,details,.chip,.seg,.seg-b,.dchips,.cfind,.preview,.zdd,.sheet,.dialog,[role=menu]";
+function onTouchStart(e: TouchEvent) {
+  if (!watchMode.value || e.touches.length !== 1) { swiping = false; return; }
+  const t = e.target as Element | null;
+  if (t && t.closest(NO_SWIPE)) { swiping = false; return; }
+  const p = e.touches[0];
+  sx = p.clientX; sy = p.clientY; swiping = true;
+}
+function onTouchEnd(e: TouchEvent) {
+  if (!swiping) return;
+  swiping = false;
+  const t = e.changedTouches[0];
+  if (!t) return;
+  const dx = t.clientX - sx, dy = t.clientY - sy;
+  if (Math.abs(dx) < 56 || Math.abs(dx) < Math.abs(dy) * 1.4) return;
+  swipedAt = Date.now();
+  // 划动之后浏览器还会补一个 click：拦掉它，避免"翻页顺手把下面那行点开"
+  if (!isRoot.value) { if (dx > 0) goBack(); return; }
+  const i = tabs.findIndex((x) => x.key === activeTab.value);
+  if (i < 0) return;
+  if (dx < 0 && i < tabs.length - 1) nav.push(tabs[i + 1].to);
+  else if (dx > 0 && i > 0) nav.push(tabs[i - 1].to);
+}
+function onClickCapture(e: MouseEvent) {
+  if (Date.now() - swipedAt < 350) { e.stopPropagation(); e.preventDefault(); }
+}
+syncWatch();
+onMounted(() => window.addEventListener("resize", syncWatch));
+onUnmounted(() => window.removeEventListener("resize", syncWatch));
 /** 详情页返回：有历史就退，深链进来没有历史就回它所属的一级页签 */
 function goBack() {
   const home = tabs.find((t) => t.key === activeTab.value)?.to ?? "/board";
@@ -158,7 +207,10 @@ async function saveRename(a: CfAccount) {
 </script>
 
 <template>
-  <div class="shell" :class="{ detail: !isRoot }">
+  <div
+    class="shell" :class="{ detail: !isRoot }"
+    @touchstart.passive="onTouchStart" @touchend="onTouchEnd" @click.capture="onClickCapture"
+  >
     <header class="topbar">
       <button v-if="!isRoot" class="back" title="返回" aria-label="返回" @click="goBack">
         <Icon name="back" :size="15" />
@@ -175,20 +227,28 @@ async function saveRename(a: CfAccount) {
            各自只做一件事，原来散在各屏右上角的 6 个「刷新」键收进这里。 -->
       <div class="tb-act">
         <button
-          v-if="showWho" class="who" :class="{ on: whoOpen }" :title="'当前账号：' + whoLabel + '（点开切换）'"
-          :aria-expanded="whoOpen" @click="whoOpen = !whoOpen"
+          v-if="watchMode" class="cfg watch-menu-btn" :class="{ on: navOpen }"
+          title="主导航" aria-label="主导航" :aria-expanded="navOpen" @click="navOpen = !navOpen"
         >
-          <Icon name="account" :size="12" />
-          <span class="who-t">{{ whoLabel }}</span>
-          <Icon name="chevron" :size="9" />
+          <Icon name="menu" :size="16" />
         </button>
-        <button class="tbtn" :class="{ spin: reloading }" :disabled="reloading" title="刷新当前屏" aria-label="刷新当前屏" @click="requestReload">
-          <Icon name="refresh" :size="14" />
-        </button>
-        <button class="tbtn" title="功能索引（能去哪）" aria-label="功能索引" @click="indexOpen = true">
-          <Icon name="search" :size="14" />
-        </button>
-        <button class="cfg" :class="{ on: activeTab === 'settings' }" :title="activeTab === 'settings' ? '返回' : '设置'" aria-label="设置" @click="toggleSettings"><Icon name="settings" :size="14" /></button>
+        <template v-else>
+          <button
+            v-if="showWho" class="who" :class="{ on: whoOpen }" :title="'当前账号：' + whoLabel + '（点开切换）'"
+            :aria-expanded="whoOpen" @click="whoOpen = !whoOpen"
+          >
+            <Icon name="account" :size="12" />
+            <span class="who-t">{{ whoLabel }}</span>
+            <Icon name="chevron" :size="9" />
+          </button>
+          <button class="tbtn" :class="{ spin: reloading }" :disabled="reloading" title="刷新当前屏" aria-label="刷新当前屏" @click="requestReload">
+            <Icon name="refresh" :size="14" />
+          </button>
+          <button class="tbtn" title="功能索引（能去哪）" aria-label="功能索引" @click="indexOpen = true">
+            <Icon name="search" :size="14" />
+          </button>
+          <button class="cfg" :class="{ on: activeTab === 'settings' }" :title="activeTab === 'settings' ? '返回' : '设置'" aria-label="设置" @click="toggleSettings"><Icon name="settings" :size="14" /></button>
+        </template>
       </div>
 
       <!-- 账号下拉：每行 = 一个账号（别名优先），底部一条去设置管理。
@@ -255,7 +315,29 @@ async function saveRename(a: CfAccount) {
 
     <!-- 底栏玻璃：压暗层与胶囊同 inset / 同高 / 同圆角，超出圆角就成「糊方框套胶囊」。
          pointer-events:none，只负责把背后的正文压下去。 -->
-    <div v-if="isRoot" class="glass-backdrop" aria-hidden="true" />
+    <div v-if="isRoot && !watchMode" class="glass-backdrop" aria-hidden="true" />
+
+    <!-- 手表主导航：菜单全屏铺开，条目按圆屏内切圆留边，点空白关闭 -->
+    <div v-if="watchMode && navOpen" class="wm-scrim" @click.self="navOpen = false">
+      <div class="wm" role="menu" aria-label="主导航">
+        <button
+          v-for="t in tabs" :key="t.key" class="wm-item" :class="{ on: activeTab === t.key }"
+          role="menuitem" @click="goTab(t.to)"
+        >
+          <Icon :name="t.icon" :size="16" />
+          <span>{{ t.label }}</span>
+          <span v-if="activeTab === t.key" class="wm-dot" aria-hidden="true" />
+        </button>
+        <div class="wm-sep" />
+        <button class="wm-item" role="menuitem" @click="watchAction('reload')"><Icon name="refresh" :size="16" /><span>刷新当前屏</span></button>
+        <button class="wm-item" role="menuitem" @click="watchAction('index')"><Icon name="search" :size="16" /><span>功能索引</span></button>
+        <button class="wm-item" role="menuitem" @click="watchAction('settings')"><Icon name="settings" :size="16" /><span>设置</span></button>
+        <button v-if="showWho" class="wm-item" role="menuitem" @click="navOpen = false; whoOpen = true">
+          <Icon name="account" :size="16" /><span>账号 · {{ whoLabel }}</span>
+        </button>
+      </div>
+    </div>
+
     <nav v-if="isRoot" class="tabbar" aria-label="主导航">
       <!-- 桌面档底栏转成左栏后，栏顶要有个名字压阵（不然五个键孤零零贴在浏览器边上）。
            手机档 display:none，不占网格格，所以底栏那 5 列的判定一个字没动。 -->

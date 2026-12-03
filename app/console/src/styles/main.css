@@ -285,7 +285,7 @@ body {
   overflow-x: hidden;
 }
 
-#app { min-height: 100dvh; }
+#app { min-height: 100vh; min-height: 100dvh; }
 
 /* 更新提示条：不挡操作，点「查看」才进下载面板 */
 .updatebar {
@@ -299,7 +299,7 @@ body {
 .ub-x:hover { background: var(--panel-2); color: var(--fg); }
 
 /* ---------- 外壳：平铺，不铺环境光 / 不做玻璃 ---------- */
-.shell { display: flex; flex-direction: column; min-height: 100dvh; position: relative; }
+.shell { display: flex; flex-direction: column; min-height: 100vh; min-height: 100dvh; position: relative; }
 
 /* ---------- 顶栏：不铺底色、不压玻璃，位置靠一条发丝线分开（ghx 的 topbar 同款） ---------- */
 .topbar {
@@ -521,6 +521,77 @@ html[data-density="compact"] .lrow { padding: 8px 2px; }
 html[data-density="compact"] .item { padding: 8px 12px; }
 html[data-density="compact"] .body { padding-top: 10px; }
 html[data-sub="off"] .brand-tx small { display: none; }
+
+/* ---------- 手表（Wear OS / Android 11）：圆屏与方屏共用 ---------- */
+html[data-watch="1"] {
+  --t-base: 13px;
+  --t-xs: 11.5px;
+  --t-sm: 12.5px;
+  --t-2xs: 10.5px;
+}
+html[data-watch="1"] .tabbar { display: none; }
+html[data-watch="1"] .glass-backdrop { display: none; }
+html[data-watch="1"] .updatebar { display: none; }
+html[data-watch="1"] .brand-tx small { display: none; }
+html[data-watch="1"] .brand-tx b { font-size: 15px; font-weight: 600; }
+html[data-watch="1"] .logo-mark { display: none; }
+html[data-watch="1"] .brand .dot { display: none; }
+/* 顶栏内容居中成一组，圆屏顶部只有中间这一条是安全的 */
+html[data-watch="1"] .topbar {
+  height: calc(46px + var(--safe-top));
+  padding: var(--safe-top) 12px 0;
+  justify-content: center;
+}
+html[data-watch="1"] .brand { flex: 0 1 auto; }
+html[data-watch="1"] .tb-act { flex: none; }
+html[data-watch="1"] .back, html[data-watch="1"] .cfg { width: 34px; height: 34px; }
+html[data-watch="1"] .body {
+  padding: 10px 14px calc(18px + env(safe-area-inset-bottom));
+}
+html[data-watch="1"] .shell.detail .body { padding-bottom: calc(18px + env(safe-area-inset-bottom)); }
+html[data-watch="1"] .card { padding: 12px; border-radius: 10px; margin-bottom: 10px; }
+html[data-watch="1"] .card > h3 { font-size: 12px; margin-bottom: 8px; }
+html[data-watch="1"] .lrow { padding: 10px 2px; }
+html[data-watch="1"] .lrow .right { max-width: 48%; }
+html[data-watch="1"] .grid { grid-template-columns: 1fr; }
+html[data-watch="1"] .zspeed { display: none; }
+html[data-watch="1"] .acts { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+
+/* 圆屏：四周按内切圆收边，首屏内容不要贴到被裁掉的角里 */
+html[data-watch="1"][data-watchshape="round"] .topbar { padding-left: 16px; padding-right: 16px; }
+html[data-watch="1"][data-watchshape="round"] .body { padding: 46px 48px 46px; }
+html[data-watch="1"][data-watchshape="round"] .shell.detail .body { padding-bottom: 46px; }
+html[data-watch="1"][data-watchshape="round"] .dtop { gap: 6px; }
+html[data-watch="1"][data-watchshape="round"] .zbtn { max-width: 112px; }
+
+/* 手表主导航：全屏遮罩 + 居中的圆角清单 */
+.wm-scrim {
+  position: fixed; top: 0; right: 0; bottom: 0; left: 0; inset: 0; z-index: 60;
+  display: grid; place-items: center;
+  background: rgba(8, 10, 13, .64);
+}
+.wm {
+  width: min(312px, calc(100vw - 72px));
+  max-height: calc(100vh - 72px);
+  overflow: auto;
+  display: flex; flex-direction: column; gap: 2px;
+  padding: 10px;
+  background: var(--bg-2);
+  border: 1px solid var(--line);
+  border-radius: 24px;
+  box-shadow: 0 20px 50px -18px rgba(0, 0, 0, .55);
+}
+.wm-item {
+  display: flex; align-items: center; gap: 10px;
+  height: 40px; padding: 0 12px;
+  border: 0; border-radius: 12px; background: none;
+  color: var(--fg-2); font: inherit; font-size: var(--t-sm);
+  text-align: left; cursor: pointer;
+}
+.wm-item:hover { background: var(--panel-2); }
+.wm-item.on { background: rgb(var(--accent-rgb) / .12); color: var(--brand-ink); font-weight: 600; }
+.wm-dot { margin-left: auto; width: 5px; height: 5px; border-radius: 50%; background: var(--accent); }
+.wm-sep { height: 1px; background: var(--line-soft); margin: 6px 4px; }
 
 /* ---------- 通用块 ---------- */
 .row { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }

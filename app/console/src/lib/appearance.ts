@@ -11,6 +11,8 @@ export type MotionPref = "full" | "lite";
 export type DensityPref = "cozy" | "compact";
 export type SizePref = "normal" | "large";
 export type SubPref = "on" | "off";
+/** 手表屏幕形态：圆屏按内切圆留安全边，方屏可以多吃一点宽度 */
+export type WatchShape = "round" | "square";
 
 export interface Appearance {
   tabbar: TabbarStyle;
@@ -19,6 +21,7 @@ export interface Appearance {
   density: DensityPref;
   size: SizePref;
   sub: SubPref;
+  watchshape: WatchShape;
 }
 
 export const DEFAULT_APPEARANCE: Appearance = {
@@ -28,6 +31,7 @@ export const DEFAULT_APPEARANCE: Appearance = {
   density: "cozy",
   size: "normal",
   sub: "on",
+  watchshape: "round",
 };
 
 export const TABBAR_OPTIONS: { value: TabbarStyle; label: string }[] = [
@@ -54,6 +58,10 @@ export const SUB_OPTIONS: { value: SubPref; label: string }[] = [
   { value: "on", label: "显示" },
   { value: "off", label: "隐藏" },
 ];
+export const WATCH_SHAPE_OPTIONS: { value: WatchShape; label: string }[] = [
+  { value: "round", label: "圆屏" },
+  { value: "square", label: "方屏" },
+];
 
 export function loadAppearance(): Appearance {
   try {
@@ -66,6 +74,7 @@ export function loadAppearance(): Appearance {
       density: p.density === "compact" ? "compact" : "cozy",
       size: p.size === "large" ? "large" : "normal",
       sub: p.sub === "off" ? "off" : "on",
+      watchshape: p.watchshape === "square" ? "square" : "round",
     };
   } catch {
     return { ...DEFAULT_APPEARANCE };
@@ -80,6 +89,7 @@ export function saveAppearance(next: Appearance): Appearance {
     density: next.density === "compact" ? "compact" : "cozy",
     size: next.size === "large" ? "large" : "normal",
     sub: next.sub === "off" ? "off" : "on",
+    watchshape: next.watchshape === "square" ? "square" : "round",
   };
   try {
     localStorage.setItem(KEY, JSON.stringify(v));
@@ -99,6 +109,7 @@ export function applyAppearance(a: Appearance): void {
   el.dataset.density = a.density;
   el.dataset.size = a.size;
   el.dataset.sub = a.sub;
+  el.dataset.watchshape = a.watchshape;
   // 旧的"微光"背景档已移除，清掉残留属性，避免老配置继续生效
   delete el.dataset.bg;
 }

@@ -22,6 +22,9 @@
           el.dataset.density = ap.density === "compact" ? "compact" : "cozy";
           el.dataset.size = ap.size === "large" ? "large" : "normal";
           el.dataset.sub = ap.sub === "off" ? "off" : "on";
+          el.dataset.watchshape = ap.watchshape === "square" ? "square" : "round";
+          // 手表（Wear OS / 小圆屏）判定：两个方向都不超过 520px；手机竖屏高度一定超过
+          if (Math.max(window.innerWidth, window.innerHeight) <= 520) el.dataset.watch = "1";
         } catch (e) { /* localStorage 不可用就默认跟随系统 */ }
       })();
     </script>

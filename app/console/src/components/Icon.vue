@@ -153,6 +153,12 @@ const ICONS: Record<string, El[]> = {
     { t: "circle", a: { cx: "12", cy: "12", r: "1.5" } },
     { t: "circle", a: { cx: "18.5", cy: "12", r: "1.5" } },
   ],
+  // 手表上的主导航入口：三横线
+  menu: [
+    { t: "path", a: { d: "M4 7h16" } },
+    { t: "path", a: { d: "M4 12h16" } },
+    { t: "path", a: { d: "M4 17h16" } },
+  ],
 };
 
 const props = withDefaults(defineProps<{ name: string; size?: number }>(), { size: 18 });
