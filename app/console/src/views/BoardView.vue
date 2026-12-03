@@ -787,6 +787,11 @@ button.sm { height: 28px; padding: 0 10px; font-size: var(--t-2xs); }
 /* 手表：状态条压成一行，结论全文留给点开的弹窗，圆屏上不铺第二行字 */
 html[data-watch="1"] .st { -webkit-line-clamp: 1; white-space: nowrap; text-overflow: ellipsis; display: block; }
 html[data-watch="1"] .sa { display: none; }
+/* 表上纵向本来就紧：卡片之间的空档再收一档，一屏能多看半张卡 */
+html[data-watch="1"] .dial,
+html[data-watch="1"] .toolbar { margin-bottom: 6px; }
+html[data-watch="1"] .dials { gap: 6px; padding-bottom: 2px; margin-bottom: 4px; }
+html[data-watch="1"] .deep { margin-top: 6px; }
 
 /* ---------- 二级页入口（补充指标 + 下钻）：一行，不是一张浮起来的卡 ---------- */
 .deep {

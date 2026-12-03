@@ -549,11 +549,11 @@ html[data-watch="1"] .body {
   padding: 10px 14px calc(18px + env(safe-area-inset-bottom));
 }
 html[data-watch="1"] .shell.detail .body { padding-bottom: calc(18px + env(safe-area-inset-bottom)); }
-html[data-watch="1"] .card { padding: 12px; border-radius: 10px; margin-bottom: 10px; }
+html[data-watch="1"] .card { padding: 12px; border-radius: 10px; margin-bottom: 6px; }
 html[data-watch="1"] .card > h3 { font-size: 12px; margin-bottom: 8px; }
 html[data-watch="1"] .lrow { padding: 10px 2px; }
 html[data-watch="1"] .lrow .right { max-width: 48%; }
-html[data-watch="1"] .grid { grid-template-columns: 1fr; }
+html[data-watch="1"] .grid { grid-template-columns: 1fr; gap: 8px; }
 html[data-watch="1"] .zspeed { display: none; }
 html[data-watch="1"] .acts { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 /* 数据库三段切换：表上只有 199px，三个长页签按默认字号会折成两行，单独收一档 */
