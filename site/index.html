@@ -1,175 +1,224 @@
 <!doctype html>
 <html lang="zh-CN">
 <head>
-<meta charset="utf-8" />
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-<title>CF 控制台 · Cloudflare 第三方控制台</title>
-<meta name="description" content="CF 控制台：Cloudflare 的第三方控制台，支持域名与 DNS、Workers / Pages、流量看板、D1 / KV / R2、Zero Trust，以及手机与手表的应用内体验。" />
-<meta name="theme-color" content="#ffffff" />
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light">
+<title>CF 控制台 · 把 Cloudflare 装进本机</title>
+<meta name="description" content="CF 控制台是 Android、PWA 与手表上的 Cloudflare 第三方客户端：直连 API，令牌只存本机；域名与 DNS、Workers / Pages、流量看板、D1 / KV / R2、Zero Trust。无网关、无遥测，Apache-2.0 开源。">
+<link rel="icon" href="assets/icon.svg" type="image/svg+xml">
+<link rel="canonical" href="https://zjkl0330.github.io/cloudflare/">
+<meta name="theme-color" content="#ffffff">
+<meta property="og:type" content="website">
+<meta property="og:title" content="CF 控制台 · 把 Cloudflare 装进本机">
+<meta property="og:description" content="Android / PWA / 手表上的 Cloudflare 本地控制台。直连 API，无网关、无遥测，令牌加密存本机。">
+<meta property="og:url" content="https://zjkl0330.github.io/cloudflare/">
+<meta property="og:image" content="https://zjkl0330.github.io/cloudflare/assets/icon.svg">
+<meta property="og:site_name" content="CF 控制台">
+<meta name="twitter:card" content="summary">
 <style>
-  /* 与 app/console 的浅色档同一套中性灰阶与橙色主色，不引外部字体/样式 */
   :root {
-    color-scheme: light;
     --bg: #ffffff;
-    --bg-2: #f6f8fa;
-    --panel-2: #eaeef2;
+    --surface: #f6f8fa;
+    --surface-2: #eef1f4;
     --line: #d0d7de;
-    --line-soft: #eaeef2;
-    --fg: #191c20;
-    --fg-2: #353b42;
-    --muted: #51575e;
+    --line-soft: #e6eaef;
+    --text: #191c20;
+    --text-2: #353b42;
+    --text-dim: #57606a;
     --accent: #f6821f;
     --accent-ink: #a85508;
     --accent-soft: rgba(246, 130, 31, .12);
-    --ok: #1a7f37;
-    --r: 12px;
-    --pill: 999px;
-    --font: -apple-system, "Noto Sans CJK SC", "PingFang SC", "Microsoft YaHei", system-ui, sans-serif;
-    --mono: "SF Mono", "JetBrains Mono", "Noto Sans Mono", ui-monospace, monospace;
+    --accent-line: rgba(246, 130, 31, .3);
+    --green: #1a7f37;
+    --radius: 14px;
+    --shadow-sm: 0 1px 2px rgba(31, 35, 40, .06);
+    --shadow-md: 0 12px 32px rgba(31, 35, 40, .1);
+    --font: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Hiragino Sans GB",
+      "Microsoft YaHei", "Noto Sans SC", "Source Han Sans SC", sans-serif;
+    --mono: ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, "Liberation Mono", monospace;
   }
   * { box-sizing: border-box; }
-  html { -webkit-text-size-adjust: 100%; }
+  html { scroll-behavior: smooth; }
   body {
-    margin: 0; background: var(--bg); color: var(--fg);
-    font-family: var(--font); font-size: 15px; line-height: 1.6;
+    margin: 0; background: var(--bg); color: var(--text);
+    font-family: var(--font); font-size: 15px; line-height: 1.65;
+    -webkit-font-smoothing: antialiased; text-rendering: optimizeLegibility;
   }
   a { color: var(--accent-ink); text-decoration: none; }
-  a:hover { text-decoration: underline; text-underline-offset: 3px; }
-  .wrap { width: min(1040px, calc(100% - 40px)); margin: 0 auto; }
+  a:hover { text-decoration: underline; }
+  .wrap { width: 100%; max-width: 1060px; margin: 0 auto; padding: 0 22px; }
+  .sprite { display: none; }
+  .ic { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
 
-  header.site {
-    position: sticky; top: 0; z-index: 10;
-    background: rgba(255, 255, 255, .86);
-    backdrop-filter: saturate(140%) blur(12px);
-    -webkit-backdrop-filter: saturate(140%) blur(12px);
-    border-bottom: 1px solid var(--line);
+  /* ---- 顶栏 ---- */
+  .top {
+    position: sticky; top: 0; z-index: 20;
+    background: rgba(255, 255, 255, .84);
+    backdrop-filter: blur(16px) saturate(180%);
+    -webkit-backdrop-filter: blur(16px) saturate(180%);
+    border-bottom: 1px solid var(--line-soft);
   }
-  .bar { display: flex; align-items: center; gap: 12px; height: 60px; }
-  .brand { display: flex; align-items: center; gap: 9px; font-weight: 600; letter-spacing: -.01em; }
-  .mark {
-    width: 30px; height: 30px; border-radius: 9px; flex: none;
-    display: grid; place-items: center; color: #1a1004; background: var(--accent);
-    font-weight: 700; font-size: 13px; font-family: var(--mono);
-  }
-  nav { margin-left: auto; display: flex; align-items: center; gap: 16px; font-size: 14px; }
-  nav a { color: var(--fg-2); }
-  nav a:hover { color: var(--fg); text-decoration: none; }
+  .top .wrap { display: flex; align-items: center; gap: 18px; height: 58px; }
+  .brand { display: inline-flex; align-items: center; gap: 9px; color: var(--text); font-weight: 700; font-size: 16px; letter-spacing: -.2px; }
+  .brand:hover { text-decoration: none; }
+  .brand img { width: 28px; height: 28px; border-radius: 8px; border: 1px solid var(--line-soft); background: #fff; box-shadow: var(--shadow-sm); }
+  .brand span { color: var(--text-dim); font-weight: 500; font-size: 12px; }
+  nav.links { display: flex; gap: 18px; margin-left: auto; }
+  nav.links a { color: var(--text-dim); font-size: 13px; }
+  nav.links a:hover { color: var(--text); text-decoration: none; }
+
   .btn {
-    display: inline-flex; align-items: center; justify-content: center; gap: 7px;
-    height: 36px; padding: 0 14px; border-radius: 9px;
-    border: 1px solid var(--line); background: var(--bg-2); color: var(--fg);
-    font: inherit; font-size: 14px; font-weight: 600; cursor: pointer;
+    display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+    height: 38px; padding: 0 15px;
+    border: 1px solid var(--line); border-radius: 10px;
+    background: #fff; color: var(--text); font-size: 14px; font-weight: 600;
+    box-shadow: var(--shadow-sm); white-space: nowrap;
   }
-  .btn:hover { text-decoration: none; border-color: var(--accent); }
+  .btn:hover { text-decoration: none; border-color: var(--accent-line); }
   .btn.primary { background: var(--accent); border-color: var(--accent); color: #1a1004; }
   .btn.primary:hover { filter: brightness(.96); }
-  .btn.sm { height: 32px; padding: 0 11px; font-size: 13px; }
+  .btn.sm { height: 34px; padding: 0 12px; font-size: 13px; }
 
-  main { padding: 52px 0 40px; }
-  .hero { display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, .85fr); gap: 36px; align-items: center; }
-  .eyebrow { display: inline-flex; align-items: center; gap: 8px; font-size: 13px; color: var(--muted); }
-  .dot { width: 7px; height: 7px; border-radius: 50%; background: var(--ok); }
-  h1 { margin: 12px 0 10px; font-size: clamp(30px, 5vw, 46px); line-height: 1.15; letter-spacing: -.02em; font-weight: 600; }
-  .lead { margin: 0 0 22px; color: var(--muted); font-size: clamp(15px, 2.2vw, 17px); max-width: 34em; }
-  .cta { display: flex; flex-wrap: wrap; gap: 10px; }
-  .meta { margin-top: 18px; display: flex; flex-wrap: wrap; gap: 14px; font-size: 13px; color: var(--muted); }
-  .meta code { font-family: var(--mono); font-size: 12px; background: var(--panel-2); border-radius: 6px; padding: 1px 6px; }
-
-  .preview {
-    border: 1px solid var(--line); border-radius: 18px; background: var(--bg-2);
-    padding: 14px; box-shadow: 0 24px 60px -40px rgba(15, 20, 26, .5);
+  /* ---- Hero ---- */
+  .hero { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, .9fr); gap: 40px; align-items: center; padding: 54px 0 10px; }
+  .eyebrow {
+    display: inline-flex; align-items: center; gap: 8px;
+    font-size: 13px; color: var(--text-dim);
   }
+  .eyebrow .dot { width: 7px; height: 7px; border-radius: 50%; background: var(--green); }
+  h1 { margin: 14px 0 12px; font-size: clamp(32px, 5.4vw, 50px); line-height: 1.12; letter-spacing: -.03em; font-weight: 700; }
+  .lede { margin: 0 0 22px; color: var(--text-dim); font-size: clamp(15px, 2.2vw, 17px); max-width: 36em; }
+  .cta { display: flex; flex-wrap: wrap; gap: 10px; }
+  .facts { display: flex; flex-wrap: wrap; gap: 8px 18px; margin: 22px 0 0; padding: 0; list-style: none; font-size: 13px; color: var(--text-dim); }
+  .facts li { display: inline-flex; align-items: center; gap: 6px; }
+  .facts li::before { content: ""; width: 5px; height: 5px; border-radius: 50%; background: var(--accent); }
+
+  .hero-art { border: 1px solid var(--line); border-radius: 18px; background: var(--surface); padding: 14px; box-shadow: var(--shadow-md); }
   .tiles { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
-  .tile { border: 1px solid var(--line); border-radius: 12px; background: #fff; padding: 12px; }
-  .tile .k { font-size: 12px; color: var(--muted); }
-  .tile .v { margin-top: 4px; font-family: var(--mono); font-size: 22px; font-weight: 600; letter-spacing: -.02em; }
-  .tile .s { margin-top: 2px; font-size: 12px; color: var(--ok); }
+  .tile { border: 1px solid var(--line); border-radius: 12px; background: #fff; padding: 12px; box-shadow: var(--shadow-sm); }
+  .tile .k { font-size: 12px; color: var(--text-dim); }
+  .tile .v { margin-top: 4px; font-family: var(--mono); font-size: 22px; font-weight: 700; letter-spacing: -.02em; }
+  .tile .s { margin-top: 2px; font-size: 12px; color: var(--green); }
   .tile.wide { grid-column: 1 / -1; }
   .bars { display: flex; align-items: flex-end; gap: 5px; height: 46px; margin-top: 8px; }
-  .bars i { display: block; flex: 1; border-radius: 3px 3px 0 0; background: rgba(246, 130, 31, .35); }
+  .bars i { display: block; flex: 1; border-radius: 3px 3px 0 0; background: rgba(246, 130, 31, .3); }
   .bars i.on { background: var(--accent); }
 
+  /* ---- 区块 ---- */
   section { padding: 46px 0 0; }
-  .sec-h { display: flex; align-items: baseline; gap: 10px; margin-bottom: 18px; }
-  .sec-h h2 { margin: 0; font-size: 20px; font-weight: 600; letter-spacing: -.01em; }
-  .sec-h span { font-size: 13px; color: var(--muted); }
+  .sec-head { margin-bottom: 18px; }
+  .sec-head h2 { margin: 0 0 4px; font-size: 21px; font-weight: 700; letter-spacing: -.01em; }
+  .sec-head p { margin: 0; font-size: 13.5px; color: var(--text-dim); }
 
-  .grid3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
-  .card {
-    border: 1px solid var(--line); border-radius: var(--r); background: var(--bg-2);
-    padding: 16px;
+  .feats { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; }
+  .feat { border: 1px solid var(--line); border-radius: var(--radius); background: var(--surface); padding: 16px; }
+  .feat .ib {
+    width: 30px; height: 30px; border-radius: 9px; display: grid; place-items: center;
+    color: var(--accent-ink); background: var(--accent-soft); border: 1px solid var(--accent-line);
   }
-  .card h3 { margin: 0 0 6px; font-size: 15px; font-weight: 600; }
-  .card p { margin: 0; font-size: 13.5px; color: var(--muted); }
-  .card .tag { display: inline-block; margin-bottom: 8px; font-size: 12px; color: var(--accent-ink); background: var(--accent-soft); border-radius: var(--pill); padding: 1px 8px; }
+  .feat h3 { margin: 10px 0 5px; font-size: 14.5px; font-weight: 600; }
+  .feat p { margin: 0; font-size: 13px; color: var(--text-dim); line-height: 1.6; }
 
   .authors { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
-  .author { display: flex; align-items: center; gap: 14px; }
-  .ava {
-    width: 52px; height: 52px; border-radius: 50%; flex: none;
-    display: grid; place-items: center;
-    font-family: var(--mono); font-size: 17px; font-weight: 700; color: var(--accent-ink);
-    background: var(--accent-soft); border: 1px solid rgba(246, 130, 31, .3);
+  .author { display: flex; gap: 14px; align-items: flex-start; border: 1px solid var(--line); border-radius: var(--radius); background: var(--surface); padding: 16px; }
+  .author img { width: 56px; height: 56px; border-radius: 50%; object-fit: cover; flex: none; border: 1px solid var(--line-soft); background: #fff; }
+  .who { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+  .who b { font-size: 15px; font-weight: 700; }
+  .role {
+    padding: 1px 8px; border-radius: 999px; font-size: 11.5px; font-weight: 600;
+    color: var(--accent-ink); background: var(--accent-soft); border: 1px solid var(--accent-line);
   }
-  .author .name { font-weight: 600; font-size: 15px; }
-  .author .role { font-size: 13px; color: var(--muted); }
-  .author .go { margin-left: auto; }
+  .handle { margin-top: 1px; font-family: var(--mono); font-size: 12px; color: var(--text-dim); }
+  .author p { margin: 6px 0 0; font-size: 13px; color: var(--text-dim); }
+  .author .go { display: inline-flex; align-items: center; gap: 4px; margin-top: 8px; font-size: 12.5px; }
 
-  .disc { border: 1px solid var(--line); border-radius: var(--r); background: #fff; padding: 18px; }
-  .disc ol { margin: 0; padding-left: 20px; display: flex; flex-direction: column; gap: 8px; color: var(--muted); font-size: 13.5px; }
+  .legal { border: 1px solid var(--line); border-radius: var(--radius); background: #fff; padding: 18px 20px; }
+  .legal ul { margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 10px; }
+  .legal li { font-size: 13.5px; color: var(--text-dim); line-height: 1.65; }
+  .legal li b { color: var(--text); font-weight: 600; }
+  .foot-note { margin: 14px 0 0; font-size: 12px; color: var(--text-dim); line-height: 1.6; }
 
-  .links { display: flex; flex-wrap: wrap; gap: 10px; }
-  .foot { margin-top: 46px; border-top: 1px solid var(--line); padding: 18px 0 28px; color: var(--muted); font-size: 12.5px; display: flex; flex-wrap: wrap; gap: 8px 18px; align-items: center; }
-  .foot .sp { margin-left: auto; }
+  footer { margin-top: 52px; border-top: 1px solid var(--line-soft); background: var(--surface); }
+  footer .wrap { padding-top: 22px; padding-bottom: 26px; }
+  .foot { display: flex; align-items: center; gap: 18px; flex-wrap: wrap; }
+  .foot-brand { display: flex; align-items: center; gap: 10px; }
+  .foot-brand img { width: 30px; height: 30px; border-radius: 8px; background: #fff; border: 1px solid var(--line-soft); }
+  .foot-brand b { display: block; font-size: 14px; }
+  .foot-brand i { font-style: normal; font-size: 12px; color: var(--text-dim); }
+  .foot-links { margin-left: auto; display: flex; gap: 16px; flex-wrap: wrap; font-size: 12.5px; }
+  .foot-links a { color: var(--text-dim); }
+  .foot-links a:hover { color: var(--text); }
 
-  @media (max-width: 860px) {
-    .hero { grid-template-columns: 1fr; gap: 24px; }
-    .grid3 { grid-template-columns: 1fr 1fr; }
+  @media (max-width: 900px) {
+    .hero { grid-template-columns: 1fr; gap: 26px; padding-top: 36px; }
+    .feats { grid-template-columns: 1fr 1fr; }
   }
   @media (max-width: 620px) {
-    nav { display: none; }
-    main { padding-top: 34px; }
-    .grid3, .authors { grid-template-columns: 1fr; }
-    .preview { order: -1; }
-    .foot .sp { margin-left: 0; }
+    nav.links { display: none; }
+    .feats, .authors { grid-template-columns: 1fr; }
+    .foot-links { margin-left: 0; }
+    .hero-art { order: -1; }
   }
 </style>
 </head>
 <body>
-<header class="site">
-  <div class="wrap bar">
-    <div class="brand"><span class="mark">CF</span> CF 控制台</div>
-    <nav>
+
+<svg class="sprite" xmlns="http://www.w3.org/2000/svg">
+  <symbol id="i-account" viewBox="0 0 24 24"><circle cx="12" cy="8.4" r="3.4"/><path d="M5.2 19.4a6.9 6.9 0 0 1 13.6 0"/></symbol>
+  <symbol id="i-globe" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.4"/><path d="M12 3.6c2.4 2.3 3.6 5.1 3.6 8.4s-1.2 6.1-3.6 8.4c-2.4-2.3-3.6-5.1-3.6-8.4S9.6 5.9 12 3.6Z"/><path d="M3.6 12h16.8"/></symbol>
+  <symbol id="i-compute" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="M13 8.2 9.6 12.6h2.6l-.6 3.6 3.4-4.6h-2.6l.6-3.4Z"/></symbol>
+  <symbol id="i-board" viewBox="0 0 24 24"><rect x="3.2" y="3.2" width="7.2" height="7.2" rx="1.8"/><rect x="13.6" y="3.2" width="7.2" height="7.2" rx="1.8"/><rect x="3.2" y="13.6" width="7.2" height="7.2" rx="1.8"/><rect x="13.6" y="13.6" width="7.2" height="7.2" rx="1.8"/></symbol>
+  <symbol id="i-disc" viewBox="0 0 24 24"><ellipse cx="12" cy="6" rx="7.8" ry="2.9"/><path d="M4.2 6v5.8c0 1.6 3.5 2.9 7.8 2.9s7.8-1.3 7.8-2.9V6"/><path d="M4.2 11.8v5.8c0 1.6 3.5 2.9 7.8 2.9s7.8-1.3 7.8-2.9v-5.8"/></symbol>
+  <symbol id="i-shield" viewBox="0 0 24 24"><path d="M12 3.2l7 2.6v6c0 4.3-2.9 7.4-7 8.9-4.1-1.5-7-4.6-7-8.9V5.8L12 3.2Z"/><circle cx="12" cy="10.6" r="1.5"/><path d="M12 12.1v2.6"/></symbol>
+  <symbol id="i-refresh" viewBox="0 0 24 24"><path d="M19.6 11.2a7.6 7.6 0 1 0-2.3 5.3"/><path d="M19.6 5.4v5.8h-5.8"/></symbol>
+  <symbol id="i-git" viewBox="0 0 24 24"><circle cx="7" cy="6" r="2.2"/><circle cx="7" cy="18" r="2.2"/><circle cx="17" cy="8" r="2.2"/><path d="M7 8.2v7.6"/><path d="M17 10.2v1.3c0 1.6-1.3 2.9-2.9 2.9H7"/></symbol>
+  <symbol id="i-external" viewBox="0 0 24 24"><path d="M14 4h6v6"/><path d="M20 4 11 13"/><path d="M18 14v4.4A1.6 1.6 0 0 1 16.4 20H5.6A1.6 1.6 0 0 1 4 18.4V7.6A1.6 1.6 0 0 1 5.6 6H10"/></symbol>
+</svg>
+
+<header class="top">
+  <div class="wrap">
+    <a class="brand" href="./">
+      <img src="assets/icon.svg" alt="CF 控制台图标" width="28" height="28">
+      CF 控制台 <span>Cloudflare 本地控制台</span>
+    </a>
+    <nav class="links" aria-label="页面导航">
       <a href="#features">功能</a>
       <a href="#authors">作者</a>
-      <a href="#disclaimer">免责声明</a>
-      <a href="#links">官方网站</a>
+      <a href="#legal">免责</a>
+      <a href="#links">官方渠道</a>
     </nav>
-    <a class="btn primary sm" href="https://github.com/zjkl0330/cloudflare/releases/latest/download/cf-console-latest.apk">下载 APK</a>
+    <a class="btn sm" href="https://github.com/zjkl0330/cloudflare/releases">
+      <svg class="ic" aria-hidden="true"><use href="#i-refresh"/></svg>
+      下载
+    </a>
   </div>
 </header>
 
-<main class="wrap">
-  <div class="hero">
-    <div>
-      <span class="eyebrow"><span class="dot"></span> 直连 Cloudflare API · 不经过第三方服务器</span>
-      <h1>Cloudflare 的<br />第三方控制台</h1>
-      <p class="lead">
-        域名与 DNS、Workers / Pages、流量看板、D1 / KV / R2、Zero Trust，
-        都收在一套安静、克制的界面里；手机浏览器、APK 和手表共用同一个包。
-      </p>
+<main>
+  <section class="hero wrap">
+    <div class="hero-copy">
+      <span class="eyebrow"><span class="dot"></span>Android · PWA · 手表</span>
+      <h1>把 Cloudflare<br>装进本机</h1>
+      <p class="lede">不套网页壳，直接调 Cloudflare API。域名与 DNS、Workers / Pages、流量看板、D1 / KV / R2、Zero Trust，都在同一个包里；令牌只存在这台设备上。</p>
       <div class="cta">
-        <a class="btn primary" href="https://github.com/zjkl0330/cloudflare/releases/latest/download/cf-console-latest.apk">下载 Android APK</a>
-        <a class="btn" href="https://github.com/zjkl0330/cloudflare">查看源码</a>
+        <a class="btn primary" href="https://github.com/zjkl0330/cloudflare/releases/latest/download/cf-console-latest.apk">
+          <svg class="ic" aria-hidden="true"><use href="#i-refresh"/></svg>
+          下载最新版 APK
+        </a>
+        <a class="btn" href="https://github.com/zjkl0330/cloudflare">
+          <svg class="ic" aria-hidden="true"><use href="#i-git"/></svg>
+          查看源码
+        </a>
       </div>
-      <div class="meta">
-        <span>最新版本见 <a href="https://github.com/zjkl0330/cloudflare/releases">Releases</a></span>
-        <span>Apache-2.0</span>
-        <span>非 Cloudflare 官方产品</span>
-      </div>
+      <ul class="facts">
+        <li>无网关</li>
+        <li>无遥测</li>
+        <li>令牌加密存本机</li>
+        <li>Apache-2.0 开源</li>
+      </ul>
     </div>
-
-    <div class="preview" aria-hidden="true">
+    <div class="hero-art" aria-hidden="true">
       <div class="tiles">
         <div class="tile">
           <div class="k">过去 7 天 · 请求</div>
@@ -191,71 +240,140 @@
         </div>
       </div>
     </div>
-  </div>
+  </section>
 
-  <section id="features">
-    <div class="sec-h"><h2>功能介绍</h2><span>只做 Cloudflare 官方控制台里最常用的那些事</span></div>
-    <div class="grid3">
-      <div class="card"><span class="tag">域名</span><h3>域名与 DNS</h3><p>站点列表、DNS 记录增删改、缓存清理，一条链路完成。</p></div>
-      <div class="card"><span class="tag">计算</span><h3>Workers / Pages</h3><p>项目、部署、回滚与灰度；版本本体与构建日志都能看。</p></div>
-      <div class="card"><span class="tag">看板</span><h3>流量总览</h3><p>请求、带宽、缓存命中、状态码与国家分布，首屏只发一次请求。</p></div>
-      <div class="card"><span class="tag">数据</span><h3>D1 / KV / R2</h3><p>三块存储的概览与常用操作，写操作默认关闭、逐次确认。</p></div>
-      <div class="card"><span class="tag">安全</span><h3>Zero Trust</h3><p>Access 应用、策略与身份源，用同一套账号令牌查看。</p></div>
-      <div class="card"><span class="tag">本机</span><h3>令牌与应用内更新</h3><p>令牌加密只存本机；更新在应用内分片下载，手表圆屏/方屏自适应。</p></div>
+  <section id="features" class="wrap">
+    <div class="sec-head">
+      <h2>能做什么</h2>
+      <p>只做 Cloudflare 官方控制台里最常用的那些事，不是把接口列表抄一遍。</p>
+    </div>
+    <div class="feats">
+      <article class="feat">
+        <span class="ib"><svg class="ic" aria-hidden="true"><use href="#i-globe"/></svg></span>
+        <h3>域名与 DNS</h3>
+        <p>站点列表、DNS 记录增删改、按 URL / 标签清缓存，逐条回显确认。</p>
+      </article>
+      <article class="feat">
+        <span class="ib"><svg class="ic" aria-hidden="true"><use href="#i-compute"/></svg></span>
+        <h3>Workers / Pages</h3>
+        <p>版本、部署历史、自定义域名、回滚与重试；写操作默认关闭。</p>
+      </article>
+      <article class="feat">
+        <span class="ib"><svg class="ic" aria-hidden="true"><use href="#i-board"/></svg></span>
+        <h3>流量看板</h3>
+        <p>请求、带宽、缓存命中、状态码与国家分布，首屏只发一次请求。</p>
+      </article>
+      <article class="feat">
+        <span class="ib"><svg class="ic" aria-hidden="true"><use href="#i-disc"/></svg></span>
+        <h3>D1 / KV / R2</h3>
+        <p>三块存储的概览与常用操作，D1 支持只读 SQL 查询。</p>
+      </article>
+      <article class="feat">
+        <span class="ib"><svg class="ic" aria-hidden="true"><use href="#i-shield"/></svg></span>
+        <h3>Zero Trust</h3>
+        <p>Access 应用、组与策略，只读查看，不影响现有配置。</p>
+      </article>
+      <article class="feat">
+        <span class="ib"><svg class="ic" aria-hidden="true"><use href="#i-account"/></svg></span>
+        <h3>多账号</h3>
+        <p>一个账号一把令牌，可切换、可合并查看；合并视图只读。</p>
+      </article>
+      <article class="feat">
+        <span class="ib"><svg class="ic" aria-hidden="true"><use href="#i-refresh"/></svg></span>
+        <h3>应用内更新</h3>
+        <p>安装包走加速线路、分片下载，同签名覆盖安装，数据不丢。</p>
+      </article>
+      <article class="feat">
+        <span class="ib"><svg class="ic" aria-hidden="true"><use href="#i-board"/></svg></span>
+        <h3>手表适配</h3>
+        <p>同一个 APK：圆屏按弦宽排版，方屏吃满宽度，左右滑切换一级页。</p>
+      </article>
     </div>
   </section>
 
-  <section id="authors">
-    <div class="sec-h"><h2>开发作者</h2><span>两个人，从原项目到现在的维护</span></div>
+  <section id="authors" class="wrap">
+    <div class="sec-head">
+      <h2>作者</h2>
+      <p>两个人：一个起头，一个接着维护。</p>
+    </div>
     <div class="authors">
-      <!-- 头像：拿到图片后把 .ava 换成 <img class="ava" src="assets/827802685.jpg" alt=""> -->
-      <div class="card author">
-        <div class="ava">82</div>
+      <article class="author">
+        <img src="assets/avatars/827802685.webp" alt="827802685 的头像" width="56" height="56" loading="lazy">
         <div>
-          <div class="name">827802685</div>
-          <div class="role">原项目作者</div>
+          <div class="who"><b>827802685</b><span class="role">原作者</span></div>
+          <div class="handle">QQ 827802685</div>
+          <p>CF 控制台最初由他起头：网关、令牌保险箱与各屏数据链路的骨架。</p>
         </div>
-        <a class="btn sm go" href="https://github.com/827802685">GitHub</a>
-      </div>
-      <div class="card author">
-        <div class="ava">ZJ</div>
+      </article>
+      <article class="author">
+        <img src="assets/avatars/zjkl0330.webp" alt="zjkl0330 的头像" width="56" height="56" loading="lazy">
         <div>
-          <div class="name">zjkl0330</div>
-          <div class="role">当前维护 · 界面与手表适配</div>
+          <div class="who"><b>zjkl0330</b><span class="role">现在的维护者</span></div>
+          <div class="handle">@zjkl0330</div>
+          <p>接手后继续维护：APK 直连、应用内更新、手表圆屏 / 方屏适配与官网。</p>
+          <a class="go" href="https://github.com/zjkl0330">
+            <svg class="ic" aria-hidden="true" style="width:13px;height:13px"><use href="#i-external"/></svg>
+            GitHub
+          </a>
         </div>
-        <a class="btn sm go" href="https://github.com/zjkl0330">GitHub</a>
-      </div>
+      </article>
     </div>
   </section>
 
-  <section id="disclaimer">
-    <div class="sec-h"><h2>免责声明</h2><span>用之前请先读这一页</span></div>
-    <div class="disc">
-      <ol>
-        <li>本项目是第三方开源客户端，与 Cloudflare 官方无隶属关系，也不代表 Cloudflare 的立场。</li>
-        <li>所有操作直接作用于你自己的 Cloudflare 账号：写操作默认关闭，开启后请逐次确认再执行。</li>
-        <li>因使用本应用造成的配置变更、服务中断、数据或费用损失，作者不承担任何责任。</li>
-        <li>API 令牌只保存在本机；请妥善保管设备与令牌，不要发给不可信的人或环境。</li>
-        <li>项目按 Apache-2.0 许可“按原样”提供，不附带任何明示或暗示的担保。</li>
-      </ol>
+  <section id="legal" class="wrap">
+    <div class="sec-head">
+      <h2>免责声明</h2>
+      <p>用之前请确认你清楚下面几条 —— 尤其是第二、三条。</p>
     </div>
+    <div class="legal">
+      <ul>
+        <li><b>这不是 Cloudflare 官方产品。</b>本项目与 Cloudflare, Inc. 没有隶属、合作或背书关系；Cloudflare 名称与相关徽标归 Cloudflare, Inc. 所有。</li>
+        <li><b>令牌由你自己保管。</b>APK 没有网关：令牌以 AES-256-GCM 密文存在本机；设备丢失、被他人解锁或截图，都可能泄露，异常请立刻到 Cloudflare 撤销令牌。</li>
+        <li><b>写操作不可撤销。</b>改 DNS、清缓存、回滚部署、删版本本体，按下去就是真的改了你自己的账号；写操作默认关闭。</li>
+        <li><b>第三方依赖随时会变。</b>Cloudflare API、GitHub Releases 与各路加速站都不由本项目控制，改接口、限流、关停都会让对应功能失效，不承诺可用性。</li>
+        <li><b>请合规使用。</b>遵守 Cloudflare 服务条款与所在地法律，不要拿它做攻击、刷量或抓取他人数据这类事情。</li>
+      </ul>
+    </div>
+    <p class="foot-note">代码按 Apache-2.0 协议「原样」提供，不附带任何明示或默示担保，作者不对使用本软件造成的任何直接或间接损失负责。</p>
   </section>
 
-  <section id="links">
-    <div class="sec-h"><h2>官方网站</h2><span>就是这一页</span></div>
-    <div class="links">
+  <section id="links" class="wrap">
+    <div class="sec-head">
+      <h2>官方渠道</h2>
+      <p>官网只有这一页静态说明，不放统计脚本、不收任何数据；安装包一律从 GitHub Releases 取。</p>
+    </div>
+    <div class="cta">
       <a class="btn primary" href="https://zjkl0330.github.io/cloudflare/">官方网站</a>
       <a class="btn" href="https://github.com/zjkl0330/cloudflare">源码仓库</a>
-      <a class="btn" href="https://github.com/zjkl0330/cloudflare/releases">下载与更新</a>
+      <a class="btn" href="https://github.com/zjkl0330/cloudflare/releases">发布与下载</a>
       <a class="btn" href="https://github.com/zjkl0330/cloudflare/issues">问题反馈</a>
     </div>
   </section>
-
-  <footer class="foot">
-    <span>CF 控制台 · Apache-2.0</span>
-    <span>非 Cloudflare 官方产品</span>
-    <span class="sp">© 2026 827802685 · zjkl0330</span>
-  </footer>
 </main>
+
+<footer>
+  <div class="wrap">
+    <div class="foot">
+      <div class="foot-brand">
+        <img src="assets/icon.svg" alt="" width="30" height="30">
+        <div>
+          <b>CF 控制台</b>
+          <i>Android / PWA / 手表上的 Cloudflare 本地控制台</i>
+        </div>
+      </div>
+      <nav class="foot-links" aria-label="相关链接">
+        <a href="https://github.com/zjkl0330/cloudflare">源码仓库</a>
+        <a href="https://github.com/zjkl0330/cloudflare/releases">发布与下载</a>
+        <a href="https://github.com/zjkl0330/cloudflare/issues">问题反馈</a>
+        <a href="https://github.com/zjkl0330/cloudflare/blob/main/README.md">使用说明</a>
+      </nav>
+    </div>
+    <p class="foot-note">
+      官网只有这一页静态说明：没有统计脚本，不收集任何数据。安装包一律从 GitHub Releases 取。<br>
+      非 Cloudflare 官方产品，与 Cloudflare, Inc. 无隶属关系。© 2026 827802685 · zjkl0330 · Apache-2.0
+    </p>
+  </div>
+</footer>
+
 </body>
 </html>
