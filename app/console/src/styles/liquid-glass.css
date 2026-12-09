@@ -73,7 +73,10 @@ body {
       inset 0 -10px 25px rgba(0, 0, 0, .15),
       inset 0 1px 0 rgba(255, 255, 255, .35);
     overflow: hidden;
+    touch-action: pan-y;
+    user-select: none;
   }
+  .tabbar.dragging .tab { transition: none; }
   .tabbar.no-lens {
     backdrop-filter: blur(18px) saturate(1.3);
   }

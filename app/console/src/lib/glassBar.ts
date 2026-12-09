@@ -79,11 +79,109 @@ function sdRoundedRect(px: number, py: number, hw: number, hh: number, r: number
   return Math.min(Math.max(qx, qy), 0) + Math.hypot(Math.max(qx, 0), Math.max(qy, 0)) - r;
 }
 
+let dragInstalled = false;
+let suppressUntil = 0;
+
+/**
+ * 底栏拖动：按住白色胶囊左右滑，松手吸附到最近的 tab。
+ * 用 document 级事件委托，底栏因路由重建也不受影响。
+ */
+function installDrag(): void {
+  if (dragInstalled) return;
+  dragInstalled = true;
+
+  type DragState = {
+    bar: HTMLElement;
+    ind: HTMLElement;
+    startX: number;
+    startY: number;
+    base: number;
+    x: number;
+    moved: boolean;
+    lefts: number[];
+    width: number;
+  };
+  let drag: DragState | null = null;
+
+  // 拖动结束后吞掉这次误触发的 click
+  document.addEventListener("click", (e) => {
+    if (performance.now() < suppressUntil && (e.target as Element | null)?.closest(".tab")) {
+      e.preventDefault();
+      e.stopImmediatePropagation();
+    }
+  }, true);
+
+  document.addEventListener("pointerdown", (e) => {
+    if (e.button !== 0) return;
+    if (!window.matchMedia("(max-width: 1023px)").matches) return;
+    const bar = (e.target as Element | null)?.closest<HTMLElement>(".tabbar");
+    if (!bar) return;
+    const ind = bar.querySelector<HTMLElement>(".tab-ind");
+    const tabs = Array.from(bar.querySelectorAll<HTMLElement>(".tab"));
+    if (!ind || !tabs.length) return;
+
+    const barRect = bar.getBoundingClientRect();
+    const lefts = tabs.map((t) => t.getBoundingClientRect().left - barRect.left - 5);
+    const active = tabs.findIndex((t) => t.classList.contains("on"));
+    const base = lefts[Math.max(0, active)] ?? 0;
+    drag = {
+      bar, ind,
+      startX: e.clientX, startY: e.clientY,
+      base, x: base, moved: false,
+      lefts,
+      width: tabs[0].getBoundingClientRect().width,
+    };
+  }, true);
+
+  window.addEventListener("pointermove", (e) => {
+    if (!drag) return;
+    const dx = e.clientX - drag.startX;
+    const dy = e.clientY - drag.startY;
+    if (!drag.moved && Math.abs(dx) > 6 && Math.abs(dx) > Math.abs(dy)) {
+      drag.moved = true;
+      drag.ind.style.transition = "none";
+      drag.ind.style.width = drag.width + "px";
+      drag.bar.classList.add("dragging");
+    }
+    if (!drag.moved) return;
+    const max = drag.lefts[drag.lefts.length - 1] ?? 0;
+    drag.x = Math.min(max, Math.max(0, drag.base + dx));
+    drag.ind.style.transform = `translateX(${drag.x}px)`;
+    e.preventDefault();
+  }, { passive: false });
+
+  function end(): void {
+    if (!drag) return;
+    const d = drag;
+    drag = null;
+    d.bar.classList.remove("dragging");
+    if (!d.moved) return;
+    let idx = 0;
+    let best = Infinity;
+    d.lefts.forEach((left, i) => {
+      const dist = Math.abs(left - d.x);
+      if (dist < best) { best = dist; idx = i; }
+    });
+    const tabs = Array.from(d.bar.querySelectorAll<HTMLElement>(".tab"));
+    // 先触发目标 tab 的点击（不能被下面的 suppress 吞掉），再拦截浏览器补发的 click
+    tabs[idx]?.click();
+    suppressUntil = performance.now() + 350;
+    window.setTimeout(() => {
+      d.ind.style.transform = "";
+      d.ind.style.transition = "";
+      d.ind.style.width = "";
+    }, 80);
+  }
+  window.addEventListener("pointerup", end);
+  window.addEventListener("pointercancel", end);
+}
+
 /**
  * 初始化底栏折射。可重复调用：同一元素只绑定一次；
  * 路由切走再切回导致底栏重建时，会绑定到新元素上。
  */
 export function initGlassBar(): void {
+  installDrag();
   const bar = document.querySelector<HTMLElement>(".tabbar");
   if (!bar || bound.has(bar)) return;
 
