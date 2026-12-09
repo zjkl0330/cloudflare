@@ -6,6 +6,7 @@ import { watchSystemTheme } from "./lib/theme";
 import { applyAppearance, loadAppearance } from "./lib/appearance";
 import { loadConfig, saveConfig } from "./lib/config";
 import "./styles/main.css";
+import "./styles/liquid-glass.css";
 
 /* ---------- 开发期便利：本机令牌自动落位（只在 vite dev 生效） ----------
  * 每次 `npm run dev` 都要先去设置页粘一遍设备令牌，纯属浪费 —— 令牌本来就在

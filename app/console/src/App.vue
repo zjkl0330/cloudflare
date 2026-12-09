@@ -1,9 +1,10 @@
 <script setup lang="ts">
-import { computed, onMounted, onUnmounted, ref, watch } from "vue";
+import { computed, nextTick, onMounted, onUnmounted, ref, watch } from "vue";
 import { useRoute, useRouter } from "vue-router";
 import { useGatewayStore } from "./stores/gateway";
 import { gwHealth, isNativeApp } from "./lib/api";
 import { checkUpdate, type UpdateInfo } from "./lib/version";
+import { initGlassBar } from "./lib/glassBar";
 import UpdateDialog from "./components/UpdateDialog.vue";
 import QuickIndex from "./components/QuickIndex.vue";
 import Icon from "./components/Icon.vue";
@@ -29,6 +30,7 @@ const updateInfo = ref<UpdateInfo | null>(null);
 /** 有更新时先只出一条通知条；点「查看」才弹原来的下载面板（启动不再被模态框挡住） */
 const showUpdate = ref(false);
 onMounted(async () => {
+  nextTick(() => initGlassBar());
   // 展示部署探测：/health 报 demo=true 就免配置出数（失败静默，下次再试）
   if (!native && !gw.demo && !gw.configured) {
     try {
@@ -56,6 +58,11 @@ const tabs = [
 ];
 
 const activeTab = computed(() => String(route.meta.tab ?? "board"));
+/** 底栏滑动胶囊的位置：按 tabs 顺序取当前一级页签的下标 */
+const activeIndex = computed(() => {
+  const i = tabs.findIndex((t) => t.key === activeTab.value);
+  return i < 0 ? 0 : i;
+});
 const title = computed(() => String(route.meta.title ?? "CF 控制台"));
 /** 副题兜底：各屏数据回来后会用自己的口径（「3 个站点」）覆盖 */
 const SUBTITLES: Record<string, string> = {
@@ -70,7 +77,10 @@ const subtitle = computed(() => pageSub.value || (isRoot.value ? SUBTITLES[activ
 /** 一级页签：底栏只在这五屏出现；详情页走路由栈（顶部返回），不再压底栏 */
 const ROOT_NAMES = new Set(["domains", "compute", "board", "database", "zero-trust"]);
 const isRoot = computed(() => ROOT_NAMES.has(String(route.name ?? "")));
-watch(() => route.fullPath, () => setPageSub(""));
+watch(() => route.fullPath, () => {
+  setPageSub("");
+  nextTick(() => initGlassBar());
+});
 
 /* ---------- 手表（Wear OS / Android 11，圆屏与方屏共用） ----------
  * 两个方向都不超过 520px 就按手表处理：隐藏底栏，顶栏只留返回 + 屏名 + 菜单；
@@ -354,6 +364,8 @@ async function saveRename(a: CfAccount) {
     </div>
 
     <nav v-if="isRoot" class="tabbar" aria-label="主导航">
+      <!-- 滑动胶囊：位置由当前一级页签下标决定；桌面左栏/手表不显示 -->
+      <span class="tab-ind" :style="`--i:${activeIndex}`" aria-hidden="true" />
       <!-- 桌面档底栏转成左栏后，栏顶要有个名字压阵（不然五个键孤零零贴在浏览器边上）。
            手机档 display:none，不占网格格，所以底栏那 5 列的判定一个字没动。 -->
       <span class="rail-brand">
