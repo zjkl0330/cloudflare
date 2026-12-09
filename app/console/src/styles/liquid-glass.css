@@ -1,102 +1,112 @@
 /* ============================================================
-   Liquid Glass skin
-   由 .trae/skills/liquid-glass-ui 生成：只覆盖观感层
-   - 浮动玻璃底栏：64px / 32px 圆角 / 边缘透镜 / 滑动胶囊
-   - 顶栏、卡片、页面底色统一到玻璃体系
-   数据、路由、文案、请求预算均不改动
+   Liquid Glass · 主应用观感重做（cloudflare main）
+   参考演示页 / KernelSU FloatingBottomBar：
+   - 底栏：深色中性玻璃 42%、0.25px 模糊 + 24/24 边缘透镜、白色滑动胶囊
+   - 顶栏：磨砂玻璃；卡片：淡玻璃面；页面：轻强调色氛围
+   只动观感层，数据 / 路由 / 文案不动
    ============================================================ */
 
 :root {
   --tabbar-h: 64px;
   --tabbar-radius: 32px;
-  --tabbar-gap: 18px;
-  --tabbar-inset: 18px;
+  --tabbar-gap: 14px;
+  --tabbar-inset: 28px;
 
-  --glass-alpha: .10;
-  --glass-blur: 16px;
-  --glass-sat: 180%;
-  --glass-bg: linear-gradient(to bottom, rgba(255, 255, 255, .02), rgba(255, 255, 255, .05) 44%, rgba(255, 255, 255, .10));
-  --glass-rim: linear-gradient(to bottom, rgba(255, 255, 255, .72), rgba(255, 255, 255, 0) 56%);
-
-  /* 选中胶囊：浅色档用淡黑，深色档用淡白 */
-  --lg-ind-bg: rgb(0 0 0 / .055);
-  --lg-ind-rim: rgb(255 255 255 / .55);
-  --lg-ind-shadow: inset 0 -6px 12px rgb(0 0 0 / .06);
-  --lg-card-bg: rgb(var(--bg-rgb) / .62);
-}
-
-[data-theme="dark"] {
-  --glass-alpha: .085;
-  --glass-bg: linear-gradient(to bottom, rgba(255, 255, 255, .015), rgba(255, 255, 255, .045) 44%, rgba(255, 255, 255, .08));
-  --glass-rim: linear-gradient(to bottom, rgba(255, 255, 255, .28), rgba(255, 255, 255, 0) 56%);
-
-  --lg-ind-bg: rgb(255 255 255 / .11);
-  --lg-ind-rim: rgb(255 255 255 / .16);
-  --lg-ind-shadow: inset 0 -6px 12px rgb(0 0 0 / .12);
+  --lg-bar-bg: rgba(24, 25, 30, .42);
+  --lg-bar-text: rgba(255, 255, 255, .72);
+  --lg-bar-active: #fff;
+  --lg-ind-bg: rgba(255, 255, 255, .16);
   --lg-card-bg: rgb(var(--bg-rgb) / .58);
+  --lg-line: rgb(var(--glass-tint) / .12);
 }
 
-/* ---------- 页面底色：给玻璃一点可读的色温，但保持读数仪的克制 ---------- */
+[data-theme="light"] {
+  /* 浅色档也保持"深色玻璃坞"，靠更高不透明度保证白字对比度 */
+  --lg-bar-bg: rgba(20, 22, 28, .74);
+  --lg-card-bg: rgba(255, 255, 255, .62);
+  --lg-line: rgba(24, 40, 96, .12);
+}
+
+/* ---------- 页面底色：加一层很轻的强调色氛围 ---------- */
 body {
   background-image:
-    radial-gradient(58% 38% at 10% -6%, rgb(var(--accent-rgb) / .10), transparent 62%),
-    radial-gradient(48% 32% at 96% 6%, rgb(var(--pending-rgb) / .07), transparent 60%);
+    radial-gradient(60% 38% at 8% -6%, rgb(var(--accent-rgb) / .10), transparent 62%),
+    radial-gradient(50% 32% at 96% 6%, rgb(var(--pending-rgb) / .07), transparent 60%);
   background-attachment: fixed;
 }
 
-/* 顶栏：半透明 + 模糊，滚动时内容从下面透上来 */
+/* ---------- 顶栏：磨砂玻璃 ---------- */
 .topbar {
-  background: rgb(var(--bg-rgb) / .72);
-  -webkit-backdrop-filter: blur(18px) saturate(var(--glass-sat));
-  backdrop-filter: blur(18px) saturate(var(--glass-sat));
+  background: rgb(var(--bg-rgb) / .68);
+  -webkit-backdrop-filter: blur(20px) saturate(1.6);
+  backdrop-filter: blur(20px) saturate(1.6);
   border-bottom-color: rgb(var(--glass-tint) / .10);
 }
 
-/* ---------- 卡片：淡玻璃面 + 更柔的圆角，去掉硬边 ---------- */
+/* ---------- 卡片：淡玻璃面 + 柔圆角 + 顶部高光 ---------- */
 .card {
   border-radius: 18px;
   background: var(--lg-card-bg);
-  border-color: rgb(var(--glass-tint) / .10);
-  box-shadow: inset 0 1px 0 rgb(var(--glass-tint) / .06);
+  border-color: var(--lg-line);
+  box-shadow:
+    inset 0 1px 0 rgb(var(--glass-tint) / .08),
+    0 12px 30px -26px rgba(1, 4, 9, .5);
 }
-[data-theme="dark"] .card {
-  border-color: rgb(var(--glass-tint) / .08);
-  box-shadow: inset 0 1px 0 rgb(var(--glass-tint) / .05);
+.card.plain {
+  background: transparent;
+  border: 0;
+  box-shadow: none;
 }
 
-/* ---------- 底栏：浮动玻璃 + 边缘透镜 + 滑动胶囊 ---------- */
+/* ---------- 底栏：与演示页一致的深色中性玻璃 ---------- */
 @media (max-width: 1023px) {
+  /* 旧的压暗层撤掉，玻璃只由底栏本体承担 */
+  .glass-backdrop { display: none; }
+
   .tabbar {
-    overflow: hidden;
-    -webkit-backdrop-filter: blur(var(--glass-blur)) saturate(var(--glass-sat));
-    backdrop-filter: url(#lg-lens) blur(var(--glass-blur)) saturate(var(--glass-sat));
+    border: 0;
+    background: var(--lg-bar-bg);
+    -webkit-backdrop-filter: blur(16px) saturate(1.35);
+    backdrop-filter: url(#lg-lens) blur(0.25px) contrast(1.1) brightness(1.03) saturate(1.15);
     box-shadow:
-      0 18px 40px -18px rgb(1 4 9 / .55),
-      inset 0 0 0 1px rgb(var(--glass-tint) / .14),
-      inset 0 1px 0 rgb(var(--glass-tint) / .38);
+      0 4px 8px rgba(0, 0, 0, .25),
+      inset 0 -10px 25px rgba(0, 0, 0, .15),
+      inset 0 1px 0 rgba(255, 255, 255, .35);
+    overflow: hidden;
   }
   .tabbar.no-lens {
-    backdrop-filter: blur(var(--glass-blur)) saturate(var(--glass-sat));
+    backdrop-filter: blur(18px) saturate(1.3);
   }
+  .tabbar::before { content: none; }
 
-  /* 选中态改由滑动胶囊承担，不再给单个 tab 铺底 */
-  .tab.on { background: none; }
+  .tabbar .tab {
+    color: var(--lg-bar-text);
+    font-size: 11px;
+    z-index: 2;
+  }
+  .tabbar .tab.on {
+    color: var(--lg-bar-active);
+    font-weight: 600;
+    background: none;
+  }
+  .tabbar .tab .ico { width: 22px; height: 22px; }
+  .tabbar .tab.on .ico { transform: scale(1.12); }
 
+  /* 白色滑动胶囊 */
   .tab-ind {
-    position: absolute;
     display: block;
-    top: 5px; bottom: 5px; left: 5px;
+    position: absolute;
+    top: 6px; bottom: 6px; left: 5px;
     width: calc((100% - 18px) / 5);
     border-radius: 999px;
     background: var(--lg-ind-bg);
     box-shadow:
-      inset 0 0 0 1px var(--lg-ind-rim),
-      inset 0 1px 0 rgb(255 255 255 / .30),
-      var(--lg-ind-shadow);
+      0 -6px 14px inset rgba(0, 0, 0, .12),
+      0 1px 0 rgba(255, 255, 255, .4);
     transform: translateX(calc(var(--i, 0) * (100% + 2px)));
-    transition: transform .42s cubic-bezier(.22, 1.25, .36, 1);
+    transition: transform .45s cubic-bezier(.22, 1.4, .36, 1);
     pointer-events: none;
-    z-index: 0;
+    z-index: 1;
   }
 }
 
@@ -105,5 +115,5 @@ body {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .tab-ind, .tab { transition: none !important; }
+  .tab-ind, .tab, .card { transition: none !important; }
 }
