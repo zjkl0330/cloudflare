@@ -5,6 +5,7 @@ import BoardDeepView from "./views/BoardDeepView.vue";
 import ComputeView from "./views/ComputeView.vue";
 import DomainsView from "./views/DomainsView.vue";
 import SettingsView from "./views/SettingsView.vue";
+import AboutView from "./views/AboutView.vue";
 import TokensView from "./views/TokensView.vue";
 import WorkerDetailView from "./views/WorkerDetailView.vue";
 import PagesDetailView from "./views/PagesDetailView.vue";
@@ -37,6 +38,8 @@ export const router = createRouter({
     { path: "/settings", name: "settings", component: SettingsView, meta: { tab: "settings", title: "设置" } },
     // 令牌管理与设置同属"本机凭据"这一组，但不占底栏；APK 直连才真正可用（视图内有说明）
     { path: "/settings/tokens", name: "tokens", component: TokensView, meta: { tab: "settings", title: "API 令牌" } },
+    // 关于：作者 / 功能 / 免责声明 / 官网。设置页底部有入口，也允许直接深链。
+    { path: "/about", name: "about", component: AboutView, meta: { tab: "settings", title: "关于" } },
     { path: "/:pathMatch(.*)*", redirect: () => landingPath() },
   ],
 });

@@ -1,0 +1,47 @@
+# 官网（GitHub Pages）：site/ 下的静态页，白底、与应用同一套中性灰 + 橙色。
+#
+# 只改 site/ 或本文件才触发；App 的 APK 流水线（cf-console-build.yml）完全不碰这里。
+# Pages 首次发布需要仓库开启 Pages（Source 选 GitHub Actions）；configure-pages 的
+# enablement: true 会尝试自动开启，失败时到 Settings → Pages 手动把 Source 改成
+# GitHub Actions 再重跑一次即可。
+name: pages
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "site/**"
+      - ".github/workflows/pages.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: true
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: 准备 Pages
+        uses: actions/configure-pages@v5
+        with:
+          enablement: true
+
+      - name: 打包 site/
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: site
+
+      - name: 发布
+        id: deployment
+        uses: actions/deploy-pages@v4

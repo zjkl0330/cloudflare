@@ -1,0 +1,261 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<title>CF 控制台 · Cloudflare 第三方控制台</title>
+<meta name="description" content="CF 控制台：Cloudflare 的第三方控制台，支持域名与 DNS、Workers / Pages、流量看板、D1 / KV / R2、Zero Trust，以及手机与手表的应用内体验。" />
+<meta name="theme-color" content="#ffffff" />
+<style>
+  /* 与 app/console 的浅色档同一套中性灰阶与橙色主色，不引外部字体/样式 */
+  :root {
+    color-scheme: light;
+    --bg: #ffffff;
+    --bg-2: #f6f8fa;
+    --panel-2: #eaeef2;
+    --line: #d0d7de;
+    --line-soft: #eaeef2;
+    --fg: #191c20;
+    --fg-2: #353b42;
+    --muted: #51575e;
+    --accent: #f6821f;
+    --accent-ink: #a85508;
+    --accent-soft: rgba(246, 130, 31, .12);
+    --ok: #1a7f37;
+    --r: 12px;
+    --pill: 999px;
+    --font: -apple-system, "Noto Sans CJK SC", "PingFang SC", "Microsoft YaHei", system-ui, sans-serif;
+    --mono: "SF Mono", "JetBrains Mono", "Noto Sans Mono", ui-monospace, monospace;
+  }
+  * { box-sizing: border-box; }
+  html { -webkit-text-size-adjust: 100%; }
+  body {
+    margin: 0; background: var(--bg); color: var(--fg);
+    font-family: var(--font); font-size: 15px; line-height: 1.6;
+  }
+  a { color: var(--accent-ink); text-decoration: none; }
+  a:hover { text-decoration: underline; text-underline-offset: 3px; }
+  .wrap { width: min(1040px, calc(100% - 40px)); margin: 0 auto; }
+
+  header.site {
+    position: sticky; top: 0; z-index: 10;
+    background: rgba(255, 255, 255, .86);
+    backdrop-filter: saturate(140%) blur(12px);
+    -webkit-backdrop-filter: saturate(140%) blur(12px);
+    border-bottom: 1px solid var(--line);
+  }
+  .bar { display: flex; align-items: center; gap: 12px; height: 60px; }
+  .brand { display: flex; align-items: center; gap: 9px; font-weight: 600; letter-spacing: -.01em; }
+  .mark {
+    width: 30px; height: 30px; border-radius: 9px; flex: none;
+    display: grid; place-items: center; color: #1a1004; background: var(--accent);
+    font-weight: 700; font-size: 13px; font-family: var(--mono);
+  }
+  nav { margin-left: auto; display: flex; align-items: center; gap: 16px; font-size: 14px; }
+  nav a { color: var(--fg-2); }
+  nav a:hover { color: var(--fg); text-decoration: none; }
+  .btn {
+    display: inline-flex; align-items: center; justify-content: center; gap: 7px;
+    height: 36px; padding: 0 14px; border-radius: 9px;
+    border: 1px solid var(--line); background: var(--bg-2); color: var(--fg);
+    font: inherit; font-size: 14px; font-weight: 600; cursor: pointer;
+  }
+  .btn:hover { text-decoration: none; border-color: var(--accent); }
+  .btn.primary { background: var(--accent); border-color: var(--accent); color: #1a1004; }
+  .btn.primary:hover { filter: brightness(.96); }
+  .btn.sm { height: 32px; padding: 0 11px; font-size: 13px; }
+
+  main { padding: 52px 0 40px; }
+  .hero { display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, .85fr); gap: 36px; align-items: center; }
+  .eyebrow { display: inline-flex; align-items: center; gap: 8px; font-size: 13px; color: var(--muted); }
+  .dot { width: 7px; height: 7px; border-radius: 50%; background: var(--ok); }
+  h1 { margin: 12px 0 10px; font-size: clamp(30px, 5vw, 46px); line-height: 1.15; letter-spacing: -.02em; font-weight: 600; }
+  .lead { margin: 0 0 22px; color: var(--muted); font-size: clamp(15px, 2.2vw, 17px); max-width: 34em; }
+  .cta { display: flex; flex-wrap: wrap; gap: 10px; }
+  .meta { margin-top: 18px; display: flex; flex-wrap: wrap; gap: 14px; font-size: 13px; color: var(--muted); }
+  .meta code { font-family: var(--mono); font-size: 12px; background: var(--panel-2); border-radius: 6px; padding: 1px 6px; }
+
+  .preview {
+    border: 1px solid var(--line); border-radius: 18px; background: var(--bg-2);
+    padding: 14px; box-shadow: 0 24px 60px -40px rgba(15, 20, 26, .5);
+  }
+  .tiles { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .tile { border: 1px solid var(--line); border-radius: 12px; background: #fff; padding: 12px; }
+  .tile .k { font-size: 12px; color: var(--muted); }
+  .tile .v { margin-top: 4px; font-family: var(--mono); font-size: 22px; font-weight: 600; letter-spacing: -.02em; }
+  .tile .s { margin-top: 2px; font-size: 12px; color: var(--ok); }
+  .tile.wide { grid-column: 1 / -1; }
+  .bars { display: flex; align-items: flex-end; gap: 5px; height: 46px; margin-top: 8px; }
+  .bars i { display: block; flex: 1; border-radius: 3px 3px 0 0; background: rgba(246, 130, 31, .35); }
+  .bars i.on { background: var(--accent); }
+
+  section { padding: 46px 0 0; }
+  .sec-h { display: flex; align-items: baseline; gap: 10px; margin-bottom: 18px; }
+  .sec-h h2 { margin: 0; font-size: 20px; font-weight: 600; letter-spacing: -.01em; }
+  .sec-h span { font-size: 13px; color: var(--muted); }
+
+  .grid3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+  .card {
+    border: 1px solid var(--line); border-radius: var(--r); background: var(--bg-2);
+    padding: 16px;
+  }
+  .card h3 { margin: 0 0 6px; font-size: 15px; font-weight: 600; }
+  .card p { margin: 0; font-size: 13.5px; color: var(--muted); }
+  .card .tag { display: inline-block; margin-bottom: 8px; font-size: 12px; color: var(--accent-ink); background: var(--accent-soft); border-radius: var(--pill); padding: 1px 8px; }
+
+  .authors { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  .author { display: flex; align-items: center; gap: 14px; }
+  .ava {
+    width: 52px; height: 52px; border-radius: 50%; flex: none;
+    display: grid; place-items: center;
+    font-family: var(--mono); font-size: 17px; font-weight: 700; color: var(--accent-ink);
+    background: var(--accent-soft); border: 1px solid rgba(246, 130, 31, .3);
+  }
+  .author .name { font-weight: 600; font-size: 15px; }
+  .author .role { font-size: 13px; color: var(--muted); }
+  .author .go { margin-left: auto; }
+
+  .disc { border: 1px solid var(--line); border-radius: var(--r); background: #fff; padding: 18px; }
+  .disc ol { margin: 0; padding-left: 20px; display: flex; flex-direction: column; gap: 8px; color: var(--muted); font-size: 13.5px; }
+
+  .links { display: flex; flex-wrap: wrap; gap: 10px; }
+  .foot { margin-top: 46px; border-top: 1px solid var(--line); padding: 18px 0 28px; color: var(--muted); font-size: 12.5px; display: flex; flex-wrap: wrap; gap: 8px 18px; align-items: center; }
+  .foot .sp { margin-left: auto; }
+
+  @media (max-width: 860px) {
+    .hero { grid-template-columns: 1fr; gap: 24px; }
+    .grid3 { grid-template-columns: 1fr 1fr; }
+  }
+  @media (max-width: 620px) {
+    nav { display: none; }
+    main { padding-top: 34px; }
+    .grid3, .authors { grid-template-columns: 1fr; }
+    .preview { order: -1; }
+    .foot .sp { margin-left: 0; }
+  }
+</style>
+</head>
+<body>
+<header class="site">
+  <div class="wrap bar">
+    <div class="brand"><span class="mark">CF</span> CF 控制台</div>
+    <nav>
+      <a href="#features">功能</a>
+      <a href="#authors">作者</a>
+      <a href="#disclaimer">免责声明</a>
+      <a href="#links">官方网站</a>
+    </nav>
+    <a class="btn primary sm" href="https://github.com/zjkl0330/cloudflare/releases/latest/download/cf-console-latest.apk">下载 APK</a>
+  </div>
+</header>
+
+<main class="wrap">
+  <div class="hero">
+    <div>
+      <span class="eyebrow"><span class="dot"></span> 直连 Cloudflare API · 不经过第三方服务器</span>
+      <h1>Cloudflare 的<br />第三方控制台</h1>
+      <p class="lead">
+        域名与 DNS、Workers / Pages、流量看板、D1 / KV / R2、Zero Trust，
+        都收在一套安静、克制的界面里；手机浏览器、APK 和手表共用同一个包。
+      </p>
+      <div class="cta">
+        <a class="btn primary" href="https://github.com/zjkl0330/cloudflare/releases/latest/download/cf-console-latest.apk">下载 Android APK</a>
+        <a class="btn" href="https://github.com/zjkl0330/cloudflare">查看源码</a>
+      </div>
+      <div class="meta">
+        <span>最新版本见 <a href="https://github.com/zjkl0330/cloudflare/releases">Releases</a></span>
+        <span>Apache-2.0</span>
+        <span>非 Cloudflare 官方产品</span>
+      </div>
+    </div>
+
+    <div class="preview" aria-hidden="true">
+      <div class="tiles">
+        <div class="tile">
+          <div class="k">过去 7 天 · 请求</div>
+          <div class="v">1.24M</div>
+          <div class="s">较上一窗 +8.2%</div>
+        </div>
+        <div class="tile">
+          <div class="k">缓存命中</div>
+          <div class="v">86%</div>
+          <div class="s">边缘响应</div>
+        </div>
+        <div class="tile wide">
+          <div class="k">每日请求</div>
+          <div class="bars">
+            <i style="height:34%"></i><i style="height:52%"></i><i style="height:44%"></i>
+            <i style="height:66%"></i><i style="height:58%"></i><i style="height:78%"></i>
+            <i class="on" style="height:92%"></i>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <section id="features">
+    <div class="sec-h"><h2>功能介绍</h2><span>只做 Cloudflare 官方控制台里最常用的那些事</span></div>
+    <div class="grid3">
+      <div class="card"><span class="tag">域名</span><h3>域名与 DNS</h3><p>站点列表、DNS 记录增删改、缓存清理，一条链路完成。</p></div>
+      <div class="card"><span class="tag">计算</span><h3>Workers / Pages</h3><p>项目、部署、回滚与灰度；版本本体与构建日志都能看。</p></div>
+      <div class="card"><span class="tag">看板</span><h3>流量总览</h3><p>请求、带宽、缓存命中、状态码与国家分布，首屏只发一次请求。</p></div>
+      <div class="card"><span class="tag">数据</span><h3>D1 / KV / R2</h3><p>三块存储的概览与常用操作，写操作默认关闭、逐次确认。</p></div>
+      <div class="card"><span class="tag">安全</span><h3>Zero Trust</h3><p>Access 应用、策略与身份源，用同一套账号令牌查看。</p></div>
+      <div class="card"><span class="tag">本机</span><h3>令牌与应用内更新</h3><p>令牌加密只存本机；更新在应用内分片下载，手表圆屏/方屏自适应。</p></div>
+    </div>
+  </section>
+
+  <section id="authors">
+    <div class="sec-h"><h2>开发作者</h2><span>两个人，从原项目到现在的维护</span></div>
+    <div class="authors">
+      <!-- 头像：拿到图片后把 .ava 换成 <img class="ava" src="assets/827802685.jpg" alt=""> -->
+      <div class="card author">
+        <div class="ava">82</div>
+        <div>
+          <div class="name">827802685</div>
+          <div class="role">原项目作者</div>
+        </div>
+        <a class="btn sm go" href="https://github.com/827802685">GitHub</a>
+      </div>
+      <div class="card author">
+        <div class="ava">ZJ</div>
+        <div>
+          <div class="name">zjkl0330</div>
+          <div class="role">当前维护 · 界面与手表适配</div>
+        </div>
+        <a class="btn sm go" href="https://github.com/zjkl0330">GitHub</a>
+      </div>
+    </div>
+  </section>
+
+  <section id="disclaimer">
+    <div class="sec-h"><h2>免责声明</h2><span>用之前请先读这一页</span></div>
+    <div class="disc">
+      <ol>
+        <li>本项目是第三方开源客户端，与 Cloudflare 官方无隶属关系，也不代表 Cloudflare 的立场。</li>
+        <li>所有操作直接作用于你自己的 Cloudflare 账号：写操作默认关闭，开启后请逐次确认再执行。</li>
+        <li>因使用本应用造成的配置变更、服务中断、数据或费用损失，作者不承担任何责任。</li>
+        <li>API 令牌只保存在本机；请妥善保管设备与令牌，不要发给不可信的人或环境。</li>
+        <li>项目按 Apache-2.0 许可“按原样”提供，不附带任何明示或暗示的担保。</li>
+      </ol>
+    </div>
+  </section>
+
+  <section id="links">
+    <div class="sec-h"><h2>官方网站</h2><span>就是这一页</span></div>
+    <div class="links">
+      <a class="btn primary" href="https://zjkl0330.github.io/cloudflare/">官方网站</a>
+      <a class="btn" href="https://github.com/zjkl0330/cloudflare">源码仓库</a>
+      <a class="btn" href="https://github.com/zjkl0330/cloudflare/releases">下载与更新</a>
+      <a class="btn" href="https://github.com/zjkl0330/cloudflare/issues">问题反馈</a>
+    </div>
+  </section>
+
+  <footer class="foot">
+    <span>CF 控制台 · Apache-2.0</span>
+    <span>非 Cloudflare 官方产品</span>
+    <span class="sp">© 2026 827802685 · zjkl0330</span>
+  </footer>
+</main>
+</body>
+</html>

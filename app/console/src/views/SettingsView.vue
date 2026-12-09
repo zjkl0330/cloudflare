@@ -1066,6 +1066,15 @@ async function clearGitTok(p: GitPlatform) {
         边界：版本本体删除对 API Token 上游回 405（CF 侧限制，界面如实报错）；实时日志（Tail）未开放 —— wss 端点本机网络不可达、中继未实测，见 <code>docs/14</code> §7。
       </div>
     </div>
+
+    <!-- ============ 关于 ============ -->
+    <div class="card">
+      <h3>关于</h3>
+      <div class="small muted">开发作者、功能介绍、免责声明与官方网站。</div>
+      <div class="row" style="margin-top: 10px">
+        <router-link class="chip" to="/about">打开关于页</router-link>
+      </div>
+    </div>
     </details>
   </div>
 </template>
